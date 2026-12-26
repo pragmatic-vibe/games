@@ -1,58 +1,58 @@
-# Games — bộ sưu tập game web cho hội bạn
+# Games — a collection of web games for game night
 
-Monorepo chứa các game web tự làm: mỗi game là một dự án Next.js độc lập trong thư mục riêng, dùng chung tinh thần **static/Cloudflare-friendly · realtime qua Supabase · không cần backend riêng**.
+A monorepo of self-made web games. Each game is an independent Next.js project in its own folder, sharing the same philosophy: **static / Cloudflare-friendly, realtime via Supabase, no dedicated backend required**.
 
-## Các game
+## Games
 
-| Thư mục | Game | Mô tả ngắn | Bản live |
+| Folder | Game | Summary | Live |
 | --- | --- | --- | --- |
-| [`chess/`](./chess) | **Bàn Cờ** — Caro & Cờ Vua | Caro 15×15 / 19×19 (Freestyle & Chặn 2 đầu) và Cờ Vua chuẩn quốc tế cho 2 người: online qua link mời, chơi chung máy, khán giả xem cùng, reaction, đồng hồ mỗi lượt. | https://ban-co.pages.dev |
-| [`cow-race/`](./cow-race) | **Đua Bò ỤM BÒ** | Vòng quay đua bò 2D vui nhộn trên canvas, có phòng xem chung trực tuyến (Watch Party) và lưu kết quả bằng `localStorage`. | https://cow-race.pages.dev |
-| [`hot-potato/`](./hot-potato) | **BOM NỔ TRÊN TAY** — Hot Potato Party | Game tiệc truyền bom, 35 mini-game thử thách siêu tốc và thẻ hình phạt hài hước; chơi nhiều người qua Supabase Realtime. | https://hot-potato-qpq.pages.dev |
+| [`chess/`](./chess) | **Bàn Cờ** — Caro & Chess | 2-player Caro (15×15 / 19×19, Freestyle & Blocked-2-Ends) and standard international chess: online via invite link, local pass-and-play, live spectators, reactions, and a per-turn clock. | https://ban-co.pages.dev |
+| [`cow-race/`](./cow-race) | **Đua Bò ỤM BÒ** | A playful 2D canvas cow-racing wheel with online Watch Party rooms and results saved in `localStorage`. | https://cow-race.pages.dev |
+| [`hot-potato/`](./hot-potato) | **BOM NỔ TRÊN TAY** — Hot Potato Party | A party bomb-passing game with 35 lightning-fast challenges and funny penalty cards; multiplayer via Supabase Realtime. | https://hot-potato-qpq.pages.dev |
 
-> **Bomberman** nằm ở repo riêng: [`pragmatic-vibe/bomberman`](https://github.com/pragmatic-vibe/bomberman).
+> **Bomberman** lives in its own repository: [`pragmatic-vibe/bomberman`](https://github.com/pragmatic-vibe/bomberman).
 
-## Công nghệ chung
+## Shared tech stack
 
-- **Next.js (App Router) + TypeScript strict + Tailwind CSS v4** (shadcn/ui style components, lucide-react)
-- **Supabase Realtime** (Broadcast + Presence) cho phòng online, có fallback `BroadcastChannel` giữa các tab khi chưa cấu hình hoặc mất kết nối
-- **Web Audio API** tổng hợp âm thanh (không dùng file mp3)
-- **Cloudflare Pages** cho bản static export; không cần database hay server riêng
+- **Next.js (App Router) + strict TypeScript + Tailwind CSS v4** (shadcn/ui-style components, lucide-react)
+- **Supabase Realtime** (Broadcast + Presence) for online rooms, with a `BroadcastChannel` fallback between tabs when not configured or disconnected
+- **Web Audio API** for synthesized sound effects (no mp3 assets)
+- **Cloudflare Pages** for static exports; no database or custom server needed
 
-## Cấu trúc
+## Structure
 
 ```
 games/
-├── chess/        # Bàn Cờ — Caro & Cờ Vua (Cloudflare Pages: ban-co)
+├── chess/        # Bàn Cờ — Caro & Chess (Cloudflare Pages: ban-co)
 ├── cow-race/     # Đua Bò ỤM BÒ (Cloudflare Pages: cow-race)
 ├── hot-potato/   # Hot Potato Party (Cloudflare Pages: hot-potato)
 └── README.md
 ```
 
-Mỗi thư mục có `README.md`, `package.json` và `pnpm-lock.yaml` riêng — vào đúng thư mục game để chạy.
+Each folder has its own `README.md`, `package.json`, and `pnpm-lock.yaml` — `cd` into the game you want to run.
 
-## Chạy local
+## Run locally
 
-Yêu cầu: Node.js 20+ và pnpm.
+Requirements: Node.js 20+ and pnpm.
 
 ```bash
-cd chess        # hoặc cow-race / hot-potato
+cd chess        # or cow-race / hot-potato
 pnpm install
-pnpm dev        # mặc định http://localhost:3000
-pnpm test       # unit tests (nếu có)
-pnpm build      # build production
+pnpm dev        # defaults to http://localhost:3000
+pnpm test       # unit tests (where available)
+pnpm build      # production build
 ```
 
-Mỗi game có `.env.example`; copy thành `.env.local` và điền Supabase URL + anon key nếu muốn phòng online đồng bộ giữa nhiều máy. Không có biến môi trường vẫn chạy được local và fallback giữa các tab cùng trình duyệt.
+Each game ships with an `.env.example`; copy it to `.env.local` and fill in your Supabase URL + anon key if you want online rooms synced across devices. Without env vars, the games still run locally and fall back to syncing between tabs in the same browser.
 
-## Kiểm thử & deploy
+## Testing & deployment
 
-Xem hướng dẫn chi tiết trong README từng game. Tóm tắt:
+See each game's README for details. Quick reference:
 
-- **chess**: `pnpm typecheck && pnpm test` (55 test), `pnpm pages:build`, `pnpm deploy` → Cloudflare Pages project `ban-co`
-- **cow-race**: `pnpm test` (38 test), `pnpm build`, deploy Cloudflare Pages project `cow-race`
-- **hot-potato**: `pnpm build`, deploy Cloudflare Pages project `hot-potato` (domain `hot-potato-qpq.pages.dev`)
+- **chess**: `pnpm typecheck && pnpm test` (55 tests), `pnpm pages:build`, `pnpm deploy` → Cloudflare Pages project `ban-co`
+- **cow-race**: `pnpm test` (38 tests), `pnpm build`, deploy to Cloudflare Pages project `cow-race`
+- **hot-potato**: `pnpm build`, deploy to Cloudflare Pages project `hot-potato` (domain `hot-potato-qpq.pages.dev`)
 
-## Ghi chú bảo mật
+## Security notes
 
-Các file `.env.local`, `.dev.vars`, `.env*` (trừ `.env.example`), `.next/`, `out/`, `node_modules/`, `.wrangler/` đều nằm trong `.gitignore` và không được đưa lên repo. Repo này là **private**; không commit khoá bí mật (service role key, token…) vào mã nguồn.
+`.env.local`, `.dev.vars`, `.env*` (except `.env.example`), `.next/`, `out/`, `node_modules/`, and `.wrangler/` are all listed in `.gitignore` and never committed. This repository is **private**; never commit secret keys (service-role keys, tokens, etc.) to source control.
