@@ -1,16 +1,18 @@
-# 🐄 Thư mục tiếng bò
+# 🐄 Cow sound folder
 
-File đang được game sử dụng:
+File currently used by the game:
 
-- `dragon-studio-cow-moo-1-472361.mp3` — tiếng bò kêu thật (1.32 giây)
+- `dragon-studio-cow-moo-1-472361.mp3` — a real recorded cow moo (1.32 s)
 
-## Được phát khi nào
+## When it plays
 
-- Lúc **ỤM BÒ!** bắt đầu đua (sau tiếng beep GO)
-- Mỗi lần bò **ỤM BÒ! TĂNG TỐC!** (boost / sprint)
+- When **ỤM BÒ!** starts the race (after the GO beep)
+- Every time a cow gets an **ỤM BÒ! TĂNG TỐC!** boost / sprint
 
-Không phát ở các lúc khác (húc đít, chiến thắng, nút bấm...).
+It does not play at other moments (tail bumps, victory, button presses…).
 
-## Thay file khác
+## Replacing the file
 
-Bạn có thể thay file trên bằng file `.mp3` khác cùng tên, hoặc bỏ file mới vào đây rồi báo tên file để mình cập nhật đường dẫn trong `lib/sound.ts` (`MOO_SAMPLE_URL`). Sau khi thay file, chạy `pnpm deploy` để cập nhật bản live.
+You can replace it with another `.mp3` of the same name, or drop in a new file and update the path in
+`lib/sound.ts` (`MOO_SAMPLE_URL`). After changing it, run `pnpm deploy` to update the live build (the file is copied
+into `out/sounds/cow/` on static export).

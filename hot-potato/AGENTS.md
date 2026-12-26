@@ -15,3 +15,18 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## BOM NỔ TRÊN TAY — project context
+
+Next.js 16 static-export app (`@/* → ./src/*`). Read `README.md` here for the full detail.
+
+- **Routes:** `/` (home), `/local` (pass-and-play), `/room` (static shell). `/room/<id>` is served by the shell, which
+  reads the id from `window.location`; dev uses the `next.config.ts` rewrite, production uses `public/_redirects`.
+- **Host is the source of truth:** `src/lib/game.ts` holds pure rules (lobby, join, pass, explode, continue, winner) and
+  the payload guards; `src/lib/realtime.ts` is the transport (Supabase Broadcast + Presence, or BroadcastChannel +
+  localStorage fallback); `src/components/OnlineRoom.tsx` runs the host clock and broadcasts snapshots.
+- **Data:** `src/lib/challenges.ts` (35 challenge generators + `ShuffleBag`), `src/lib/punishments.ts` (25 cards). Room
+  ids are `bom-` + 12 chars (`src/lib/room-id.ts`).
+- **Only the bomb holder** may interact with the challenge card; everyone else is locked/inert. Mid-game joiners are
+  spectators until the next game.
+- **Verify:** `pnpm typecheck && pnpm test` (23 tests). Never edit `.next/`, `out/` or `node_modules/`.

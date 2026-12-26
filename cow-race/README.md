@@ -1,130 +1,180 @@
 # 🐄 Đua Bò ỤM BÒ
 
-Vòng quay đua bò 2D vui nhộn cho hội bạn — **Next.js + TypeScript + Tailwind CSS + shadcn/ui + HTML5 Canvas**, có **phòng xem chung trực tuyến (Watch Party Rooms)** qua **Supabase Realtime Broadcast + Presence**. Không cần backend riêng, không cần database, không cần custom WebSocket server: mọi thứ chạy trên trình duyệt, tự lưu bằng `localStorage`, chia sẻ đường đua bằng link và cả phòng cùng xem đúng một cuộc đua.
+A playful 2D cow-racing wheel for a game night — **Next.js + TypeScript + Tailwind CSS + shadcn/ui + HTML5 Canvas**,
+with an online **Watch Party room** over **Supabase Realtime Broadcast + Presence**. No dedicated backend, no database, no
+custom WebSocket server: everything runs in the browser, saves itself in `localStorage`, can be shared as a link, and the
+whole room watches exactly one race. The UI is Vietnamese.
 
-## Chạy dự án
+- Live: https://cow-race.pages.dev
+- Deployed to Cloudflare Pages project **`cow-race`**.
+
+## Run the project
 
 ```bash
 pnpm install
 pnpm dev        # http://localhost:3000
-pnpm build      # build production (Next.js)
-pnpm start      # chạy bản production (Node)
-pnpm test       # 38 unit test cho engine, link chia sẻ, kết quả, phòng Realtime
+pnpm build      # production build (Next.js)
+pnpm start      # run the production build (Node)
+pnpm test       # 38 unit tests (engine, share link, results, room)
 pnpm typecheck
-pnpm pages:build # build static export ra out/ cho Cloudflare Pages
-pnpm pages:dev   # build static + chạy thử bằng wrangler pages dev
-pnpm deploy      # build static + deploy lên Cloudflare Pages
+pnpm pages:build # static export to out/ for Cloudflare Pages
+pnpm pages:dev   # static build + try it with wrangler pages dev
+pnpm deploy      # static build + deploy to Cloudflare Pages
 ```
 
-### Deploy lên Cloudflare Pages
+## Features
 
-- **Live:** https://cow-race.pages.dev
-- Toàn bộ trang là client-side (`/`, `/room`) nên được **static export** (`NEXT_OUTPUT=export next build` → `out/`) và host trên **Cloudflare Pages**:
-  - `wrangler.jsonc`: cấu hình Pages (`name: cow-race`, `pages_build_output_dir: ./out`).
-  - `public/_redirects`: rewrite `/room/*` → `/room/ 200` để mọi link `/room/cow-xxxx` đều trả về shell tĩnh `/room/` (URL vẫn giữ nguyên mã phòng).
-  - `public/_headers`: cache immutable cho `/_next/static/*`.
-  - `components/room-shell.tsx`: đọc mã phòng từ URL thật (`window.location.pathname`) rồi kiểm tra env và render `RoomExperience` / `RoomFallback`.
-  - `next.config.ts`: khi không export (dev / Node) tự rewrite `/room/:roomId` → `/room` để chạy local giống production.
-  - `public/sounds/cow/dragon-studio-cow-moo-1-472361.mp3`: được copy nguyên vào `out/sounds/cow/` khi export.
-- **Lệnh deploy:** `pnpm deploy` (hoặc `wrangler pages deploy out --project-name cow-race --branch main`; cần đăng nhập Wrangler: `pnpm exec wrangler login`).
-- `NEXT_PUBLIC_*` được nhúng lúc build — cấu hình Supabase Realtime trong `.env.local` **trước khi** chạy `pnpm deploy`. Bản live đã được cấu hình sẵn Supabase Realtime.
-- Ghi chú: game thuần client nên bản static export trên Pages không cần server runtime/Worker; nếu sau này thêm SSR/API routes hãy chuyển sang Workers + `@opennextjs/cloudflare`.
+### Single-screen mode (home page)
+- **Race setup**: enter 2–80 cows (one name per line), quick templates (*Ai trả tiền cà phê? / Trưa nay ăn gì? / Chốt
+  lịch cuối tuần*), duration 10 s / 20 s / 35 s, mode **Pick one winner** or **Full ranking**, a remove-champion toggle,
+  shuffle, and "create share link".
+- **2D canvas cow-race engine**: 8 cow palettes + random accessories, grass, wildflowers, mud puddles, fences, parallax
+  clouds, `XUẤT PHÁT` / `VỀ ĐÍCH` boards, smooth camera, mini progress bar, **slow-motion + cinematic zoom** when the top
+  2–3 cows are within the final 100 px.
+- **Chaos on the track**: `ỤM BÒ! TĂNG TỐC!`, `Đang gặm cỏ...`, `Trượt bùn!`, `Húc đít!` plus **rubber-banding** that
+  keeps the herd close until the final 20 % of the track.
+- **Results & celebration**: champion modal with confetti, cup, winner preview, Top-3 podium (and the full table in
+  ranking mode), **Race again**, **Remove champion & race on**, **Copy results** for Zalo/Messenger.
+- **Web Audio sound + a recorded cow moo**: countdown beeps, fanfare + applause on a win, bell clinks on a boost, and a
+  **real cow moo** (`public/sounds/cow/dragon-studio-cow-moo-1-472361.mp3`, decoded into a Web Audio buffer and played
+  through the master gain) — only when **ỤM BÒ!** starts the race and on each **ỤM BÒ! TĂNG TỐC!**; there is a mute
+  button.
 
-### Bật phòng xem chung (Supabase Realtime)
+### Watch Party room — `/room/<roomId>`
+- **Create a room & invite**: press **Tạo phòng đua mới** on the home page → a random room id like `cow-4f9kxq2mnp7z`
+  is generated, the secret `hostId` is saved in `localStorage` per room, and the host is taken to `/room/<id>`. The room
+  has a prominent **Copy invite link** button, an **👀 N watching** badge (Presence, including the host) and a
+  **Connected / Reconnecting…** status dot.
+- **Host / viewer roles**:
+  - **Host**: can edit the cow list, duration, mode, remove-champion toggle, shuffle, **Reset room** (two clicks to
+    avoid mistakes) and press **Start race!**.
+  - **Viewer**: read-only. Sees a status banner ("Waiting for host to start…", "Race in progress!", "Results!"), a
+    read-only cow list and the sync status. Cannot edit or start; the replay/remove buttons in the results modal are
+    locked with an "Only the host can…" hint. A viewer may close the modal and press **View results again**.
+- **Deterministic race sync**:
+  - The engine uses **Mulberry32** PRNG seeded by `seed` with fixed 1/60 s steps → the same seed, cows, duration and mode
+    always produce the same events, ranking and champion on every device.
+  - When the host presses **Start race!**, it generates a numeric `seed` and `startAt = now + 3000ms` and broadcasts
+    **`RACE_START`** with `{ raceId, roomId, hostId, seed, cows, durationSec, mode, removeWinner, startAt, sentAt }`.
+  - Every client (host + viewer) syncs the 3-2-1-ỤM BÒ countdown to `startAt` (converted using `startAt - sentAt` so
+    clock skew between devices does not shift the countdown), then simulates the same race on its own canvas from the
+    shared seed.
+  - **`HOST_SYNC`** carries the full room state (`rev`, `hostNow`, `phase`, `cows`, `durationSec`, `mode`, `removeWinner`,
+    `race`, `results`): the host sends it after editing cows / changing config / starting / finishing / resetting, and
+    **immediately when a new viewer joins via Presence** (or when a viewer sends `REQUEST_SYNC`). A late joiner
+    mid-race fast-forwards the engine to the current moment; a joiner after the results sees the champion modal.
+- **Smooth reconnect**: the Supabase channel resubscribes after an error/timeout, status is shown clearly, the host
+  re-sends the full state when the connection returns, and viewers send `REQUEST_SYNC` after subscribing.
 
-Chế độ một màn hình ở trang chủ hoạt động ngay không cần cấu hình. Để bật **Tạo phòng đua mới** và route `/room/[roomId]`:
+### Realtime protocol
 
-1. Tạo project miễn phí tại [supabase.com](https://supabase.com).
-2. Copy **Project URL** và **anon/public key** ở **Project Settings → API**.
-3. Tạo `.env.local` (xem mẫu trong [`.env.example`](./.env.example)):
+| Event | Sent by | Main payload |
+| --- | --- | --- |
+| `HOST_SYNC` | Host | `{ roomId, hostId, rev, hostNow, phase, cows, durationSec, mode, removeWinner, race, results }` |
+| `RACE_START` | Host | `{ raceId, roomId, hostId, seed, cows, durationSec, mode, removeWinner, startAt, sentAt }` |
+| `REQUEST_SYNC` | Viewer | `{ from }` |
+| Presence `sync` | Supabase | Each client `track({ clientId, role, joinedAt })` |
+
+The channel name is `cow-race-room:<roomId>`. Payloads are runtime-guarded (`isLikelyRacePayload`, `isLikelyHostSync`).
+
+> This is a friendly room with no authenticating backend. Host rights are enforced by the UI plus a secret `hostId` in
+> the host's `localStorage` and a public `hostId` in sync payloads; a technical person could tamper in the browser if they
+> tried. Suitable for casual play with friends.
+
+## Sharing a single-screen race
+
+The **Create share link** button (and the room's **Copy invite link**) encode data in the query string:
+
+```
+/?e=<base64url names>&seed=<number>&duration=<10|20|35>&mode=<winner|ranking>
+/room/<roomId>
+```
+
+A room's seed is generated fresh each race and sent in `RACE_START`; everyone in the room gets the same seed + `startAt`.
+
+## Main structure
+
+```
+app/
+  page.tsx               # Home (single screen + create-room CTA)
+  room/page.tsx          # Static shell for every /room/<id> URL (reads id from pathname)
+  layout.tsx, globals.css, icon.svg
+components/
+  cow-race-app.tsx       # Local single-screen app + create-room button + env helper
+  app-header.tsx         # Shared brand header
+  race-canvas.tsx        # Canvas 2D, camera, parallax, cows, bubbles, HUD, slow-mo, sync countdown & catch-up
+  setup-panel.tsx        # Race setup (host/local)
+  winner-dialog.tsx      # Champion modal, confetti, podium, copy results
+  room-experience.tsx    # Watch party: host/viewer, HOST_SYNC, RACE_START, Presence
+  room-fallback.tsx      # Single-screen fallback when Supabase is not configured
+  room-shell.tsx         # Reads the room id from the real URL, chooses RoomExperience / RoomFallback
+  share-dialog.tsx, cow-avatar.tsx, hint.tsx, ui/...
+lib/
+  race-engine.ts         # Pure deterministic TS simulation (Mulberry32)
+  sound.ts               # Web Audio SFX + the recorded cow moo
+  supabase.ts            # Read env & lazy browser client (Broadcast + Presence)
+  room-types.ts          # Payload types, event names, startAt helpers
+  room-utils.ts          # roomId/hostId, Presence, payload guards
+  use-room-channel.ts    # Supabase channel hook: presence, reconnect, broadcast
+  results.ts, share.ts, storage.ts, entries.ts, types.ts, utils.ts
+  *.test.ts              # 38 Vitest unit tests
+.env.example             # Supabase Realtime config template
+wrangler.jsonc           # Cloudflare Pages config (pages_build_output_dir: ./out)
+public/_redirects        # Cloudflare Pages: /room/* -> /room/ 200
+public/_headers          # Immutable cache for /_next/static/*
+public/sounds/cow/       # Recorded cow moo (mp3) + README
+```
+
+## Tests
+
+`pnpm test` runs 38 tests across 3 files:
+
+| File | Count |
+| --- | --- |
+| `lib/race-engine.test.ts` | 20 |
+| `lib/results.test.ts` | 8 |
+| `lib/room-utils.test.ts` | 10 |
+
+## Enable Watch Party rooms (Supabase Realtime)
+
+Single-screen mode works with no setup. To enable **Create a new race room** and the `/room/<roomId>` route:
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Copy the **Project URL** and **anon/public key** from **Project Settings → API**.
+3. Create `.env.local` (see [`.env.example`](./.env.example)):
 
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
 ```
 
-4. Khởi động lại `pnpm dev` (hoặc build/deploy lại vì `NEXT_PUBLIC_*` được nhúng lúc build).
+4. Restart `pnpm dev` (or rebuild/redeploy, since `NEXT_PUBLIC_*` are embedded at build time).
 
-Không cần tạo bảng, SQL, bật Auth hay cấu hình RLS: phòng dùng **Broadcast + Presence** trên channel `cow-race-room:<roomId>` với anon key công khai. Hai biến này an toàn khi lộ trong bundle trình duyệt.
+No tables, SQL, Auth or RLS are needed: rooms use **Broadcast + Presence** on channel `cow-race-room:<roomId>` with the
+public anon key. Both values are safe to expose in the browser bundle.
 
-> Nếu chưa cấu hình Supabase, trang chủ hiển thị thông báo hướng dẫn và nút tạo phòng được vô hiệu hoá; mở `/room/[roomId]` sẽ tự chuyển về **chế độ một màn hình** kèm ghi chú rõ ràng.
+> Without Supabase, the home page shows a guide notice and the create-room button is disabled; opening `/room/<roomId>`
+> falls back to **single-screen mode** with a clear note.
 
-## Tính năng
+## Deploy to Cloudflare Pages
 
-### Chế độ một màn hình (trang chủ)
+The whole site is client-side (`/`, `/room`), so it is **statically exported** (`NEXT_OUTPUT=export next build` →
+`out/`) and hosted on **Cloudflare Pages**:
 
-- **Thiết lập đường đua**: nhập 2–80 chú bò (mỗi dòng một tên), mẫu nhanh *Ai trả tiền cà phê? / Trưa nay ăn gì? / Chốt lịch cuối tuần*, thời lượng 10s / 20s / 35s, chế độ **Chọn 1 người thắng** hoặc **Xếp hạng toàn bộ**, công tắc loại quán quân, trộn danh sách, tạo link chia sẻ đường đua.
-- **Engine đua bò 2D trên Canvas**: 8 bảng màu bò + phụ kiện random, đồng cỏ, hoa dại, vũng bùn, hàng rào, mây trôi parallax, bảng `XUẤT PHÁT` / `VỀ ĐÍCH`, camera mượt, thanh tiến độ mini, **slow-motion + zoom điện ảnh** khi top 2–3 chú bò vào 100px cuối.
-- **Hỗn loạn trên đường đua**: `ỤM BÒ! TĂNG TỐC!`, `Đang gặm cỏ...`, `Trượt bùn!`, `Húc đít!` cùng **rubber-banding** giữ đàn bò bám sát tới 20% cuối đường đua.
-- **Kết quả & vinh danh**: modal quán quân có confetti, cúp, preview bò thắng, bục vinh quang Top 3 (và bảng xếp hạng đầy đủ ở chế độ xếp hạng), **Đua lại**, **Loại quán quân & Đua tiếp**, **Copy kết quả** cho Zalo/Messenger.
-- **Âm thanh Web Audio + tiếng bò thu sẵn**: beep đếm ngược, fanfare + vỗ tay khi thắng, chuông leng keng khi tăng tốc và **tiếng bò kêu thật** (`public/sounds/cow/dragon-studio-cow-moo-1-472361.mp3`, decode vào Web Audio buffer rồi phát qua master gain) — chỉ phát khi **ỤM BÒ! bắt đầu đua** và mỗi lần bò **ỤM BÒ! TĂNG TỐC!**; có nút **Bật/Tắt âm thanh**.
+- `wrangler.jsonc`: Pages config (`name: cow-race`, `pages_build_output_dir: ./out`).
+- `public/_redirects`: rewrite `/room/*` → `/room/ 200` so every `/room/cow-xxxx` link returns the static `/room/` shell
+  (the URL keeps the room id).
+- `public/_headers`: immutable cache for `/_next/static/*`.
+- `components/room-shell.tsx`: reads the room id from the real URL (`window.location.pathname`), checks the env and
+  renders `RoomExperience` / `RoomFallback`.
+- `next.config.ts`: when not exporting (dev / Node) it rewrites `/room/:roomId` → `/room` so local matches production.
+- The bundled cow moo MP3 is copied to `out/sounds/cow/` on export.
 
-### Phòng xem chung — `/room/[roomId]`
+Deploy with `pnpm deploy` (or `wrangler pages deploy out --project-name cow-race --branch main`; requires
+`pnpm exec wrangler login`). `NEXT_PUBLIC_*` are baked in at build time, so configure Supabase in `.env.local` **before**
+`pnpm deploy`.
 
-- **Tạo phòng & link mời**: bấm **Tạo phòng đua mới** ở trang chủ → sinh mã ngắn ngẫu nhiên dạng `cow-4f9k`, lưu `hostId` bí mật vào `localStorage` theo phòng rồi chuyển chủ phòng tới `/room/cow-4f9k`. Trong phòng có nút **Copy link mời bạn bè** nổi bật kèm badge **👀 N người đang xem** (Presence, tính cả chủ phòng) và chấm trạng thái **Đã kết nối / Đang kết nối lại...**.
-- **Phân quyền Host / Viewer**:
-  - **Chủ phòng**: toàn quyền sửa danh sách bò, thời lượng, chế độ, công tắc loại quán quân, trộn danh sách, **Đặt lại phòng** (bấm 2 lần để tránh nhầm), và nút **Bắt đầu đua!**.
-  - **Người xem**: chỉ xem, thấy banner trạng thái phòng (*“Đang chờ chủ phòng bắt đầu cuộc đua...”*, *“Cuộc đua đang diễn ra!”*, *“Đã có kết quả!”*), danh sách bò ở chế độ chỉ đọc và trạng thái đồng bộ. Không thể sửa danh sách hay bắt đầu đua; trong modal kết quả các nút bắt đầu ván tiếp bị khoá kèm chú thích “Chỉ chủ phòng mới có thể…”. Người xem có thể đóng modal và bấm **Xem lại kết quả** khi muốn.
-- **Đồng bộ cuộc đua deterministic**:
-  - Engine dùng PRNG **Mulberry32** theo `seed` + bước cố định 1/60s → cùng `seed`, danh sách bò, thời lượng và chế độ luôn cho cùng sự kiện, cùng thứ hạng, cùng chú bò vô địch trên mọi máy.
-  - Khi chủ phòng bấm **Bắt đầu đua!**, host sinh `seed` số + `startAt = hiện tại + 3000ms` và broadcast **`RACE_START`** với `{ raceId, roomId, hostId, seed, cows, durationSec, mode, removeWinner, startAt, sentAt }`.
-  - Mọi client (host + viewer) nhận `RACE_START`: đồng bộ mốc đếm ngược 3-2-1-ỤM BÒ theo `startAt` (quy đổi theo độ lệch `startAt - sentAt` để không bị lệch giờ giữa các máy), rồi tự mô phỏng đúng cùng một cuộc đua trên Canvas bằng `seed` chung.
-  - **`HOST_SYNC`** mang toàn bộ trạng thái phòng (`rev`, `hostNow`, `phase`, `cows`, `durationSec`, `mode`, `removeWinner`, `race`, `results`): host phát mỗi khi sửa danh sách bò / đổi cấu hình / bắt đầu / kết thúc / đặt lại phòng, và **gửi ngay khi có người xem mới tham gia qua Presence** (hoặc khi viewer gửi `REQUEST_SYNC`). Người vào muộn giữa cuộc đua sẽ tự fast-forward engine tới đúng thời điểm hiện tại; vào sau khi đã có kết quả sẽ thấy ngay modal quán quân.
-- **Kết nối lại mượt mà**: Supabase channel tự động resubscribe khi lỗi/timeout; trạng thái hiển thị rõ; host gửi lại toàn bộ trạng thái khi có kết nối trở lại; viewer gửi `REQUEST_SYNC` sau khi subscribe để bắt kịp ngay.
+There is no server runtime/Worker needed for this static export; if SSR/API routes are ever added, move to Workers +
+`@opennextjs/cloudflare`.
 
-### Giao thức Realtime
-
-| Event | Ai gửi | Payload chính |
-| --- | --- | --- |
-| `HOST_SYNC` | Host | `{ roomId, hostId, rev, hostNow, phase, cows, durationSec, mode, removeWinner, race, results }` |
-| `RACE_START` | Host | `{ raceId, roomId, hostId, seed, cows, durationSec, mode, removeWinner, startAt, sentAt }` |
-| `REQUEST_SYNC` | Viewer | `{ from }` |
-| Presence `sync` | Supabase | Mỗi client `track({ clientId, role, joinedAt })` |
-
-> Lưu ý: đây là phòng chơi vui không có backend xác thực. Quyền host được khoá theo UI + `hostId` bí mật trong `localStorage` của chủ phòng và `hostId` công khai trong payload đồng bộ; người rành kỹ thuật có thể can thiệp trình duyệt nếu cố tình phá, phù hợp cho game giải trí nội bộ.
-
-## Chia sẻ đường đua một màn hình
-
-Nút **Tạo link chia sẻ** (và **Copy link mời** của phòng) mã hoá dữ liệu vào query string:
-
-```
-/?e=<base64url danh sách>&seed=<số>&duration=<10|20|35>&mode=<winner|ranking>
-/room/<roomId>
-```
-
-Seed của phòng được sinh ngẫu nhiên mỗi ván và phát trong `RACE_START`; ai vào cùng phòng đều nhận đúng seed + `startAt` đó.
-
-## Cấu trúc chính
-
-```
-app/
-  page.tsx               # Trang chủ (một màn hình + CTA tạo phòng)
-  room/page.tsx          # Shell tĩnh cho mọi URL /room/<id> (đọc id từ pathname)
-  layout.tsx, globals.css, icon.svg
-components/
-  cow-race-app.tsx       # Local single-screen app + nút tạo phòng + helper env
-  app-header.tsx         # Header thương hiệu dùng chung
-  race-canvas.tsx        # Canvas 2D, camera, parallax, bò, bong bóng, HUD, slow-mo, sync countdown & catch-up
-  setup-panel.tsx        # Thiết lập đường đua (host/local)
-  winner-dialog.tsx      # Modal quán quân, confetti, podium, copy kết quả
-  room-experience.tsx    # Watch-party: host/viewer, HOST_SYNC, RACE_START, Presence
-  room-fallback.tsx      # Fallback chế độ một màn hình khi chưa cấu hình Supabase
-  room-shell.tsx         # Đọc mã phòng từ URL thật, chọn RoomExperience / RoomFallback
-  share-dialog.tsx, cow-avatar.tsx, hint.tsx, ui/...
-lib/
-  race-engine.ts         # Engine mô phỏng thuần TS, deterministic bằng Mulberry32
-  sound.ts               # Web Audio SFX + tiếng bò thu sẵn
-  supabase.ts            # Đọc env & lazy browser client (Broadcast + Presence)
-  room-types.ts          # Kiểu payload, tên event, helper mốc startAt
-  room-utils.ts          # roomId/hostId, Presence, guard payload
-  use-room-channel.ts    # Hook Supabase channel: presence, reconnect, broadcast
-  results.ts, share.ts, storage.ts, entries.ts, types.ts, utils.ts
-  *.test.ts              # 38 unit test Vitest
-.env.example             # Mẫu cấu hình Supabase Realtime
-wrangler.jsonc           # Cấu hình Cloudflare Pages (pages_build_output_dir: ./out)
-public/_redirects        # Cloudflare Pages: /room/* -> /room/ 200
-public/_headers          # Cache immutable cho /_next/static/*
-public/sounds/cow/       # Tiếng bò thật (mp3) + README
-```
-
-Chơi vui là chính — không thu phí, không quảng cáo 💚
+Chơi vui là chính — no fees, no ads 💚
