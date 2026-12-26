@@ -1,0 +1,26 @@
+# Dependencies & build outputs
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+
+# Cloudflare
+.wrangler/
+.dev.vars
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# Misc
+.DS_Store
+*.log
+*.tsbuildinfo
+.vite/
+.vercel/
+
+# Bomberman is its own repository: https://github.com/pragmatic-vibe/bomberman
+/bomberman/

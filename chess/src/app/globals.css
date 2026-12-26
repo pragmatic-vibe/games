@@ -1,0 +1,310 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+:root {
+  --radius: 0.9rem;
+
+  --background: #f6f3ec;
+  --foreground: #25231e;
+  --card: #fffdf8;
+  --card-foreground: #25231e;
+  --popover: #fffdf8;
+  --popover-foreground: #25231e;
+  --primary: #2f5d4e;
+  --primary-foreground: #fbf8f1;
+  --secondary: #ece6d9;
+  --secondary-foreground: #3a352c;
+  --muted: #efeae0;
+  --muted-foreground: #7b7365;
+  --accent: #c9853f;
+  --accent-foreground: #fffaf2;
+  --destructive: #bf463d;
+  --destructive-foreground: #fff8f5;
+  --border: #e3dccd;
+  --input: #dcd4c3;
+  --ring: #2f5d4e;
+
+  --brand-ink: #25231e;
+  --brand-paper: #f6f3ec;
+  --brand-card: #fffdf8;
+  --brand-jade: #2f5d4e;
+  --brand-jade-soft: #e5efe9;
+  --brand-amber: #c9853f;
+  --brand-amber-soft: #f7ead8;
+  --brand-wood-light: #f0e2c8;
+  --brand-wood-mid: #c9a578;
+  --brand-wood-dark: #9a7550;
+  --brand-clay: #b85c4a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-paper: var(--brand-paper);
+  --color-brand-card: var(--brand-card);
+  --color-brand-jade: var(--brand-jade);
+  --color-brand-jade-soft: var(--brand-jade-soft);
+  --color-brand-amber: var(--brand-amber);
+  --color-brand-amber-soft: var(--brand-amber-soft);
+  --color-brand-wood-light: var(--brand-wood-light);
+  --color-brand-wood-mid: var(--brand-wood-mid);
+  --color-brand-wood-dark: var(--brand-wood-dark);
+  --color-brand-clay: var(--brand-clay);
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), Georgia, serif;
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 3px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 5px);
+  --radius-2xl: calc(var(--radius) + 11px);
+  --radius-3xl: calc(var(--radius) + 18px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(1000px 520px at 10% -12%, rgba(201, 133, 63, 0.1), transparent 62%),
+      radial-gradient(900px 500px at 95% 0%, rgba(47, 93, 78, 0.09), transparent 60%),
+      linear-gradient(rgba(37, 35, 30, 0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(37, 35, 30, 0.022) 1px, transparent 1px);
+    background-size:
+      auto,
+      auto,
+      48px 48px,
+      48px 48px;
+  }
+
+  button,
+  [role='button'] {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  ::selection {
+    background: #d9e8df;
+    color: #1e3c32;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.015em;
+}
+
+/* Chess glyphs: force text presentation (not emoji) for crisp monochrome pieces */
+.chess-glyph {
+  font-family: 'Apple Symbols', 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'DejaVu Sans', 'Arial Unicode MS', serif;
+  font-variant-emoji: text;
+  line-height: 1;
+  font-weight: 400;
+}
+
+
+/* ---------- Chess pieces ---------- */
+
+.chess-piece-light {
+  color: #fffaf0;
+  -webkit-text-stroke: 1.1px #4a3a26;
+  text-shadow: 0 2px 2px rgba(40, 28, 12, 0.32);
+}
+
+.chess-piece-dark {
+  color: #2c2822;
+  -webkit-text-stroke: 0.5px rgba(255, 250, 240, 0.22);
+  text-shadow: 0 1px 1px rgba(18, 12, 6, 0.32);
+}
+
+/* Subtle paper cards */
+.paper-card {
+  background: linear-gradient(180deg, #fffdf9 0%, #fcf9f2 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    0 18px 38px -26px rgba(65, 52, 32, 0.35);
+}
+
+.soft-ring {
+  box-shadow: 0 0 0 1px rgba(37, 35, 30, 0.04);
+}
+
+/* ---------- Board surfaces ---------- */
+
+.chess-light {
+  background: #f0e2c8;
+}
+
+.chess-dark {
+  background: #a9855d;
+}
+
+.caro-board {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 251, 240, 0.55), transparent 70%),
+    linear-gradient(145deg, #eedcbd 0%, #e4cba4 48%, #d8bb90 100%);
+}
+
+.caro-line {
+  background: rgba(72, 54, 33, 0.34);
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes reaction-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.7);
+  }
+  12% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1.06);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift, 0px), -170px, 0) scale(0.92);
+  }
+}
+
+@keyframes soft-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes piece-drop {
+  0% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes board-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-reaction {
+  animation: reaction-float 2.5s cubic-bezier(0.22, 0.7, 0.3, 1) forwards;
+}
+
+.animate-soft-pulse {
+  animation: soft-pulse 1.7s ease-in-out infinite;
+}
+
+.animate-fade-up {
+  animation: fade-up 0.35s ease-out both;
+}
+
+.animate-piece-drop {
+  animation: piece-drop 0.18s ease-out;
+}
+
+.animate-board-pop {
+  animation: board-pop 0.28s ease-out both;
+}
+
+.nice-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 105, 80, 0.35) transparent;
+}
+.nice-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.nice-scroll::-webkit-scrollbar-thumb {
+  background: rgba(120, 105, 80, 0.32);
+  border-radius: 999px;
+}
+
+/* Desktop game table: size the board stage as a container so the board can
+   shrink to the remaining viewport height (and keep the sidebar in view). */
+@media (min-width: 1024px) {
+  .board-stage {
+    container-type: size;
+  }
+  .board-fit {
+    width: min(100%, calc(100cqh - 58px));
+    margin-inline: auto;
+  }
+}
+
+/* Shorter desktop windows: tuck away secondary descriptions so game info,
+   controls and reactions still fit without scrolling. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .compact-on-short {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-reaction,
+  .animate-soft-pulse,
+  .animate-fade-up,
+  .animate-piece-drop,
+  .animate-board-pop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
