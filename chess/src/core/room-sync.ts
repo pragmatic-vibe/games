@@ -41,7 +41,9 @@ export function channelNameForRoom(roomId: string): string {
 /* ------------------------------------------------------------------ */
 
 const CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
-const CODE_LENGTH = 5;
+// Long enough that room ids are not feasibly guessable. Joining still accepts
+// older, shorter codes (see isValidRoomCode) so existing invite links keep working.
+const CODE_LENGTH = 12;
 
 export function generateRoomCode(): string {
   let out = '';

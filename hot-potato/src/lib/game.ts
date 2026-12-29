@@ -412,17 +412,28 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** Caps for untrusted realtime payloads (names/avatars are 20 chars in the UI). */
+const MAX_ID_LENGTH = 64;
+const MAX_PLAYER_NAME_LENGTH = 40;
+const MAX_AVATAR_LENGTH = 32;
+
 export function isPlayer(value: unknown): value is Player {
   if (!isRecord(value)) return false;
   return (
     typeof value.id === 'string' &&
+    value.id.length > 0 &&
+    value.id.length <= MAX_ID_LENGTH &&
     typeof value.name === 'string' &&
+    value.name.length <= MAX_PLAYER_NAME_LENGTH &&
     typeof value.avatar === 'string' &&
+    value.avatar.length <= MAX_AVATAR_LENGTH &&
     typeof value.hearts === 'number' &&
+    Number.isFinite(value.hearts) &&
     typeof value.alive === 'boolean' &&
     typeof value.isHost === 'boolean' &&
     typeof value.spectator === 'boolean' &&
-    typeof value.joinedAt === 'number'
+    typeof value.joinedAt === 'number' &&
+    Number.isFinite(value.joinedAt)
   );
 }
 
@@ -487,17 +498,28 @@ export function isRoomState(value: unknown): value is RoomState {
   if (!isRecord(value)) return false;
   if (
     typeof value.roomId !== 'string' ||
+    value.roomId.length === 0 ||
+    value.roomId.length > MAX_ID_LENGTH ||
     typeof value.hostId !== 'string' ||
+    value.hostId.length > MAX_ID_LENGTH ||
     typeof value.phase !== 'string' ||
     !PHASES.includes(value.phase as GamePhase) ||
     !isRoomSettings(value.settings) ||
     !Array.isArray(value.players) ||
+    value.players.length > MAX_PLAYERS ||
     !value.players.every(isPlayer) ||
     (value.winnerId !== null && typeof value.winnerId !== 'string')
   ) {
     return false;
   }
-  if (typeof value.roundCounter !== 'number' || typeof value.rev !== 'number' || typeof value.updatedAt !== 'number') {
+  if (
+    typeof value.roundCounter !== 'number' ||
+    !Number.isFinite(value.roundCounter) ||
+    typeof value.rev !== 'number' ||
+    !Number.isFinite(value.rev) ||
+    typeof value.updatedAt !== 'number' ||
+    !Number.isFinite(value.updatedAt)
+  ) {
     return false;
   }
   if (value.game !== null && !isBombState(value.game)) return false;

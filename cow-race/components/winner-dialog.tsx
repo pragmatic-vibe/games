@@ -214,9 +214,6 @@ export function WinnerDialog({
                         <Flag className="size-3" /> Tổng {formatSeconds(results.totalTimeMs)}
                       </Badge>
                     )}
-                    <Badge variant="orange" className="normal-case tracking-normal">
-                      <Sparkles className="size-3" /> Mã may mắn #{results.seed}
-                    </Badge>
                   </div>
                 </div>
               </div>

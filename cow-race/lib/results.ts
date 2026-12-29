@@ -6,7 +6,7 @@ export function buildResultCopyText(results: RaceResults): string {
   const lines: string[] = [];
   lines.push('🐄💨 ĐUA BÒ ỤM BÒ — KẾT QUẢ 🏆');
   lines.push(`🏆 Quán quân: ${results.winner.name} (về đích ${formatSeconds(results.winnerTimeMs)})`);
-  lines.push(`⏱️ Tổng thời gian: ${formatSeconds(results.totalTimeMs)} · Mã may mắn #${results.seed}`);
+  lines.push(`⏱️ Tổng thời gian: ${formatSeconds(results.totalTimeMs)}`);
 
   const podium = results.standings.slice(0, 3);
   const medals = ['🥇', '🥈', '🥉'];

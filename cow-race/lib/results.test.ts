@@ -20,7 +20,7 @@ describe('Shareable result text', () => {
     const text = buildResultCopyText(results);
     expect(text).toContain('🐄💨 ĐUA BÒ ỤM BÒ — KẾT QUẢ 🏆');
     expect(text).toContain(`Quán quân: ${results.winner.name}`);
-    expect(text).toContain(`Mã may mắn #${results.seed}`);
+    expect(text).not.toContain('Mã may mắn');
     expect(text).toContain('Bục vinh quang:');
     expect(text).toContain('🥇');
     expect(text).toContain('🥈');

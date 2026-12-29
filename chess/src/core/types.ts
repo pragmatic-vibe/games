@@ -320,7 +320,7 @@ function isSeats(value: unknown): value is RoomSeats {
 
 export function isRoomSnapshot(value: unknown): value is RoomSnapshot {
   if (!isRecord(value)) return false;
-  if (typeof value.roomId !== 'string' || value.roomId.length === 0) return false;
+  if (typeof value.roomId !== 'string' || value.roomId.length === 0 || value.roomId.length > 24) return false;
   if (!isRoomConfig(value.config)) return false;
   if (!isSeats(value.seats)) return false;
   if (typeof value.version !== 'number' || !Number.isFinite(value.version) || value.version < 0) return false;

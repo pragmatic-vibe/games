@@ -1,8 +1,10 @@
 const ROOM_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
-const ROOM_ID_LENGTH = 4;
+// Long enough that room ids are not feasibly guessable; old short ids still
+// normalize and join fine because normalizeRoomId has no minimum length.
+const ROOM_ID_LENGTH = 12;
 const ROOM_PREFIX = 'bom-';
 
-/** Random short room id, e.g. `bom-84x2` (lowercase, avoids confusing characters). */
+/** Random room id, e.g. `bom-84x2kq7mnp3z` (lowercase, avoids confusing characters). */
 export function generateRoomId(): string {
   let suffix = '';
   if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {

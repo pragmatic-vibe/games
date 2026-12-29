@@ -583,7 +583,7 @@ export function Lobby() {
                             setJoinInput(event.target.value);
                             if (joinError) setJoinError(null);
                           }}
-                          placeholder="Dán link mời hoặc mã phòng (vd: k7m2p)"
+                          placeholder="Dán link mời hoặc mã phòng (vd: k7m2pxq4rt8)"
                           autoComplete="off"
                           autoCapitalize="off"
                           spellCheck={false}

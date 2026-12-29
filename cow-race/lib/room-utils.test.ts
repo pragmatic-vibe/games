@@ -81,11 +81,11 @@ beforeEach(() => {
 });
 
 describe('Room ids, secrets & URLs', () => {
-  it('generates short cow-xxxx room ids without confusing characters', () => {
+  it('generates cow-xxxxxxxxxxxx room ids without confusing characters', () => {
     const ids = new Set<string>();
     for (let i = 0; i < 30; i++) {
       const id = generateRoomId();
-      expect(id).toMatch(/^cow-[abcdefghjkmnpqrstuvwxyz23456789]{4}$/);
+      expect(id).toMatch(/^cow-[abcdefghjkmnpqrstuvwxyz23456789]{12}$/);
       expect(id.slice(4)).not.toMatch(/[ilo01]/);
       ids.add(id);
     }
@@ -194,6 +194,13 @@ describe('Presence & payload guards', () => {
     expect(isLikelyRacePayload({ ...race, removeWinner: 'yes' })).toBe(false);
     expect(isLikelyRacePayload({ ...race, startAt: Number.NaN })).toBe(false);
     expect(isLikelyRacePayload(null)).toBe(false);
+    // Room id must match when the caller knows it.
+    expect(isLikelyRacePayload(race, 'cow-4f9k')).toBe(true);
+    expect(isLikelyRacePayload(race, 'cow-someone-else')).toBe(false);
+    // Caps on arrays and strings.
+    const tooManyCows = Array.from({ length: 51 }, (_, i) => ({ id: `c${i}`, name: 'Bo' }));
+    expect(isLikelyRacePayload({ ...race, cows: tooManyCows })).toBe(false);
+    expect(isLikelyRacePayload({ ...race, cows: [{ id: 'c1', name: 'x'.repeat(41) }] })).toBe(false);
 
     const sync: HostSyncPayload = {
       roomId: 'cow-4f9k',
@@ -215,5 +222,38 @@ describe('Presence & payload guards', () => {
     expect(isLikelyHostSync({ ...sync, race: { broken: true } })).toBe(false);
     expect(isLikelyHostSync({ ...sync, cows: 'nope' })).toBe(false);
     expect(isLikelyHostSync(undefined)).toBe(false);
+    expect(isLikelyHostSync(sync, 'cow-4f9k')).toBe(true);
+    expect(isLikelyHostSync(sync, 'cow-someone-else')).toBe(false);
+
+    const look = {
+      paletteIndex: 0,
+      palette: {
+        name: 'Coral',
+        base: '#111111',
+        spot: '#222222',
+        spotAlt: '#333333',
+        snout: '#444444',
+        cheek: '#555555',
+        horn: '#666666',
+        hoof: '#777777',
+        accent: '#888888',
+      },
+      headAccessory: 'none',
+      neckAccessory: 'bell',
+    };
+    const standing = { cowId: 'c1', name: 'An', index: 0, place: 1, finishTimeMs: 1000, progress: 1, look };
+    const results = {
+      seed: 1,
+      durationSec: 20,
+      mode: 'winner',
+      totalTimeMs: 1000,
+      winnerTimeMs: 1000,
+      finishedCount: 1,
+      standings: [standing],
+      winner: standing,
+    };
+    expect(isLikelyHostSync({ ...sync, results })).toBe(true);
+    expect(isLikelyHostSync({ ...sync, results: { ...results, winner: { cowId: 'c1' } } })).toBe(false);
+    expect(isLikelyHostSync({ ...sync, results: { ...results, standings: 'nope' } })).toBe(false);
   });
 });

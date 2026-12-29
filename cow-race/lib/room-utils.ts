@@ -5,12 +5,14 @@ import {
   type PresenceParticipant,
   type WatchPartyRacePayload,
 } from './room-types';
-import type { CowEntry } from './types';
+import type { CowEntry, RaceResults } from './types';
 
 export { localStartAtFromHostSync, localStartAtFromRaceStart };
 
 const ROOM_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
-const ROOM_ID_LENGTH = 4;
+// Long enough that room ids are not feasibly guessable; old short ids still
+// join fine because normalizeRoomId has no minimum length.
+const ROOM_ID_LENGTH = 12;
 const ROOM_PREFIX = 'cow-';
 const HOST_KEY_PREFIX = 'cow-race:host:';
 const CLIENT_ID_KEY = 'cow-race:client:v1';
@@ -27,7 +29,7 @@ function randomString(length: number, alphabet: string): string {
   return result;
 }
 
-/** Random short room id, e.g. `cow-4f9k` (lowercase, avoids confusing characters). */
+/** Random room id, e.g. `cow-4f9kxq2mnp7z` (lowercase, avoids confusing characters). */
 export function generateRoomId(): string {
   return `${ROOM_PREFIX}${randomString(ROOM_ID_LENGTH, ROOM_ALPHABET)}`;
 }
@@ -121,71 +123,123 @@ export function extractParticipants(presenceState: unknown): PresenceParticipant
 /* Room-level payload validation helpers (runtime guards)              */
 /* ------------------------------------------------------------------ */
 
+/** Hard caps so a hostile peer cannot exhaust memory or break rendering. */
+const MAX_COWS = 50;
+const MAX_COW_NAME_LENGTH = 40;
+const MAX_COW_ID_LENGTH = 64;
+const MAX_ID_LENGTH = 160;
+const MAX_STANDINGS = 50;
+const MAX_COLOR_LENGTH = 32;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function isBoundedString(value: unknown, maxLength: number): value is string {
+  return typeof value === 'string' && value.length > 0 && value.length <= maxLength;
+}
+
 function isCowList(value: unknown): value is CowEntry[] {
   return (
     Array.isArray(value) &&
+    value.length <= MAX_COWS &&
     value.every(
       (item) =>
-        typeof item === 'object' &&
-        item !== null &&
-        typeof (item as { id?: unknown }).id === 'string' &&
-        typeof (item as { name?: unknown }).name === 'string',
+        isRecord(item) &&
+        isBoundedString(item.id, MAX_COW_ID_LENGTH) &&
+        isBoundedString(item.name, MAX_COW_NAME_LENGTH),
     )
   );
 }
 
-function isLikelyResults(value: unknown): boolean {
-  if (typeof value !== 'object' || value === null) return false;
-  const raw = value as { winner?: unknown; standings?: unknown };
+function isCowLook(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  if (!Number.isInteger(value.paletteIndex)) return false;
+  if (value.headAccessory !== 'sunglasses' && value.headAccessory !== 'cowboy' && value.headAccessory !== 'none') {
+    return false;
+  }
+  if (value.neckAccessory !== 'bell' && value.neckAccessory !== 'scarf' && value.neckAccessory !== 'none') {
+    return false;
+  }
+  const palette = value.palette;
+  if (!isRecord(palette) || !isBoundedString(palette.name, MAX_COW_NAME_LENGTH)) return false;
+  return ['base', 'spot', 'spotAlt', 'snout', 'cheek', 'horn', 'hoof', 'accent'].every((key) =>
+    isBoundedString(palette[key], MAX_COLOR_LENGTH),
+  );
+}
+
+function isStanding(value: unknown): boolean {
   return (
-    typeof raw.winner === 'object' &&
-    raw.winner !== null &&
-    Array.isArray(raw.standings) &&
-    raw.standings.every(
-      (item) =>
-        typeof item === 'object' &&
-        item !== null &&
-        typeof (item as { cowId?: unknown }).cowId === 'string' &&
-        typeof (item as { name?: unknown }).name === 'string',
-    )
+    isRecord(value) &&
+    isBoundedString(value.cowId, MAX_COW_ID_LENGTH) &&
+    isBoundedString(value.name, MAX_COW_NAME_LENGTH) &&
+    Number.isInteger(value.index) &&
+    (value.index as number) >= 0 &&
+    Number.isInteger(value.place) &&
+    (value.place as number) >= 1 &&
+    (value.finishTimeMs === null || isFiniteNumber(value.finishTimeMs)) &&
+    isFiniteNumber(value.progress) &&
+    isCowLook(value.look)
   );
 }
 
-export function isLikelyRacePayload(value: unknown): value is WatchPartyRacePayload {
-  if (typeof value !== 'object' || value === null) return false;
+function isLikelyResults(value: unknown): value is RaceResults {
+  return (
+    isRecord(value) &&
+    isFiniteNumber(value.seed) &&
+    (value.durationSec === 10 || value.durationSec === 20 || value.durationSec === 35) &&
+    (value.mode === 'winner' || value.mode === 'ranking') &&
+    isFiniteNumber(value.totalTimeMs) &&
+    isFiniteNumber(value.winnerTimeMs) &&
+    Number.isInteger(value.finishedCount) &&
+    (value.finishedCount as number) >= 0 &&
+    Array.isArray(value.standings) &&
+    value.standings.length > 0 &&
+    value.standings.length <= MAX_STANDINGS &&
+    value.standings.every(isStanding) &&
+    isStanding(value.winner)
+  );
+}
+
+export function isLikelyRacePayload(
+  value: unknown,
+  expectedRoomId?: string,
+): value is WatchPartyRacePayload {
+  if (!isRecord(value)) return false;
   const raw = value as Partial<WatchPartyRacePayload>;
   return (
-    typeof raw.raceId === 'string' &&
-    typeof raw.roomId === 'string' &&
-    typeof raw.hostId === 'string' &&
-    typeof raw.seed === 'number' &&
-    Number.isFinite(raw.seed) &&
+    isBoundedString(raw.raceId, MAX_ID_LENGTH) &&
+    isBoundedString(raw.roomId, MAX_ID_LENGTH) &&
+    (expectedRoomId === undefined || raw.roomId === expectedRoomId) &&
+    isBoundedString(raw.hostId, MAX_ID_LENGTH) &&
+    isFiniteNumber(raw.seed) &&
     isCowList(raw.cows) &&
-    typeof raw.startAt === 'number' &&
-    Number.isFinite(raw.startAt) &&
-    typeof raw.sentAt === 'number' &&
-    Number.isFinite(raw.sentAt) &&
+    isFiniteNumber(raw.startAt) &&
+    isFiniteNumber(raw.sentAt) &&
     (raw.durationSec === 10 || raw.durationSec === 20 || raw.durationSec === 35) &&
     (raw.mode === 'winner' || raw.mode === 'ranking') &&
     typeof raw.removeWinner === 'boolean'
   );
 }
 
-export function isLikelyHostSync(value: unknown): value is HostSyncPayload {
-  if (typeof value !== 'object' || value === null) return false;
+export function isLikelyHostSync(value: unknown, expectedRoomId?: string): value is HostSyncPayload {
+  if (!isRecord(value)) return false;
   const raw = value as Partial<HostSyncPayload>;
   return (
-    typeof raw.roomId === 'string' &&
-    typeof raw.hostId === 'string' &&
-    typeof raw.rev === 'number' &&
-    Number.isFinite(raw.rev) &&
-    typeof raw.hostNow === 'number' &&
-    Number.isFinite(raw.hostNow) &&
+    isBoundedString(raw.roomId, MAX_ID_LENGTH) &&
+    (expectedRoomId === undefined || raw.roomId === expectedRoomId) &&
+    isBoundedString(raw.hostId, MAX_ID_LENGTH) &&
+    isFiniteNumber(raw.rev) &&
+    isFiniteNumber(raw.hostNow) &&
     isCowList(raw.cows) &&
     (raw.durationSec === 10 || raw.durationSec === 20 || raw.durationSec === 35) &&
     (raw.mode === 'winner' || raw.mode === 'ranking') &&
     typeof raw.removeWinner === 'boolean' &&
-    (raw.race === null || isLikelyRacePayload(raw.race)) &&
+    (raw.race === null || isLikelyRacePayload(raw.race, raw.roomId)) &&
     (raw.results === null || isLikelyResults(raw.results)) &&
     (raw.phase === 'idle' || raw.phase === 'countdown' || raw.phase === 'racing' || raw.phase === 'finished')
   );

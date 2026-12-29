@@ -188,11 +188,10 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
     return preset?.id ?? null;
   }, [entries]);
 
-  const displaySeed = activeRace?.config.seed ?? seed;
   const statusMeta = STATUS_META[status];
   const statusSubtitle =
     status === 'idle' && fromShareLink
-      ? `Đang xem đường đua từ link chia sẻ với mã may mắn #${seed} — cứ bấm Bắt đầu đua để xem đúng kịch bản nhé!`
+      ? 'Đang xem đường đua từ link chia sẻ — cứ bấm Bắt đầu đua để xem đúng kịch bản nhé!'
       : statusMeta.subtitle;
 
   const idleHint = !hydrated
@@ -572,7 +571,6 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
                       {status === 'racing' ? '🏁' : status === 'countdown' ? '⏳' : status === 'finished' ? '🏆' : '🐄'}
                       {statusMeta.label}
                     </Badge>
-                    <SeedBadge seed={displaySeed} fromShareLink={fromShareLink && status === 'idle'} />
                   </div>
                 </div>
               </CardHeader>
@@ -652,23 +650,3 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
   );
 }
 
-/** Seed badge with a friendly tooltip; kept local to avoid prop drilling. */
-function SeedBadge({ seed, fromShareLink }: { seed: number; fromShareLink: boolean }) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <Hint
-        content="Cùng danh sách + cùng mã may mắn này là ra đúng một kịch bản đua, dù mở trên máy nào. Link chia sẻ sẽ tự kèm mã này luôn!"
-        side="bottom"
-      >
-        <Badge variant="outline" className="gap-1 px-2.5 py-1.5 text-[10.5px] tracking-normal tabular-nums">
-          <Sparkles className="size-3 text-[#d97706]" /> Mã may mắn #{seed}
-        </Badge>
-      </Hint>
-      {fromShareLink && (
-        <Badge variant="sky" className="gap-1 px-2.5 py-1.5 text-[10.5px] tracking-normal">
-          <Link2 className="size-3" /> Từ link chia sẻ
-        </Badge>
-      )}
-    </span>
-  );
-}

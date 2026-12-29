@@ -13,11 +13,11 @@ import {
 import type { Participant } from './types';
 
 describe('Room code helpers', () => {
-  it('generates five-character lowercase codes without confusing characters', () => {
+  it('generates twelve-character lowercase codes without confusing characters', () => {
     const codes = new Set<string>();
     for (let i = 0; i < 80; i++) {
       const code = generateRoomCode();
-      expect(code).toMatch(/^[abcdefghjkmnpqrstuvwxyz23456789]{5}$/);
+      expect(code).toMatch(/^[abcdefghjkmnpqrstuvwxyz23456789]{12}$/);
       expect(isValidRoomCode(code)).toBe(true);
       codes.add(code);
     }

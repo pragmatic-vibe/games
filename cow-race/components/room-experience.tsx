@@ -374,9 +374,8 @@ export function RoomExperience({ roomId }: RoomExperienceProps) {
 
   const handleRaceStartEvent = (rawPayload: unknown): void => {
     if (isHostRef.current) return;
-    if (!isLikelyRacePayload(rawPayload)) return;
+    if (!isLikelyRacePayload(rawPayload, roomId)) return;
     const payload = rawPayload;
-    if (payload.roomId !== roomId) return;
     const knownHost = knownHostIdRef.current;
     if (knownHost && payload.hostId !== knownHost) return;
     if (!knownHost) knownHostIdRef.current = payload.hostId;
@@ -423,9 +422,8 @@ export function RoomExperience({ roomId }: RoomExperienceProps) {
 
   const handleHostSyncEvent = (rawPayload: unknown): void => {
     if (isHostRef.current) return;
-    if (!isLikelyHostSync(rawPayload)) return;
+    if (!isLikelyHostSync(rawPayload, roomId)) return;
     const payload = rawPayload;
-    if (payload.roomId !== roomId) return;
     const knownHost = knownHostIdRef.current;
     if (knownHost && payload.hostId !== knownHost) return;
     if (!knownHost) knownHostIdRef.current = payload.hostId;
@@ -434,7 +432,7 @@ export function RoomExperience({ roomId }: RoomExperienceProps) {
     setSynced(true);
 
     const receivedAt = Date.now();
-    const race = payload.race && isLikelyRacePayload(payload.race) ? payload.race : null;
+    const race = payload.race && isLikelyRacePayload(payload.race, roomId) ? payload.race : null;
     const cows = payload.cows.map((cow) => ({ ...cow }));
     commitRoom({
       cows,
@@ -977,16 +975,6 @@ export function RoomExperience({ roomId }: RoomExperienceProps) {
                               : '⏳'}
                       {room.phase === 'idle' && !isHost ? 'Chờ chủ phòng' : phaseMeta.label}
                     </Badge>
-                    {room.race && (
-                      <Hint
-                        content="Mã may mắn dùng chung cho cả phòng — mọi người mô phỏng đúng cùng một kịch bản đua với seed này!"
-                        side="bottom"
-                      >
-                        <Badge variant="outline" className="gap-1 px-2.5 py-1.5 text-[10.5px] tracking-normal tabular-nums">
-                          <Sparkles className="size-3 text-[#d97706]" /> Mã may mắn #{room.race.seed}
-                        </Badge>
-                      </Hint>
-                    )}
                     {!room.race && (
                       <Badge variant="outline" className="gap-1 px-2.5 py-1.5 text-[10.5px] tracking-normal">
                         <Link2 className="size-3 text-[#2f7fe0]" /> /room/{roomId}
