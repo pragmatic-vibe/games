@@ -75,27 +75,6 @@ const STATUS_META: Record<
   },
 };
 
-const QUICK_GUIDE = [
-  {
-    step: '1',
-    emoji: '📝',
-    title: 'Nhập danh sách',
-    text: 'Mỗi dòng một người chơi hoặc một lựa chọn — hoặc bấm thử một mẫu nhanh cho lẹ.',
-  },
-  {
-    step: '2',
-    emoji: '🎛️',
-    title: 'Chọn luật chơi',
-    text: 'Thời lượng 10 / 20 / 35 giây, chọn 1 người thắng hay xếp hạng cả đàn, có thể loại quán quân ván sau.',
-  },
-  {
-    step: '3',
-    emoji: '🐄',
-    title: 'Bấm ỤM BÒ!',
-    text: 'Xem cả đàn cán đích, nhận bục vinh quang rực rỡ và chúc mừng quán quân!',
-  },
-];
-
 interface CowRaceAppProps {
   /** Optional helper banner shown above the header (e.g. local fallback notice). */
   topNotice?: ReactNode;
@@ -123,8 +102,17 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
   const didHydrateRef = useRef(false);
   const runIdRef = useRef(0);
   const processedRunRef = useRef<number | null>(null);
+  const arenaRef = useRef<HTMLDivElement>(null);
 
   const locked = status !== 'idle';
+
+  const scrollToArenaOnMobile = () => {
+    if (typeof window === 'undefined') return;
+    if (!window.matchMedia('(max-width: 1023px)').matches) return;
+    window.requestAnimationFrame(() => {
+      arenaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
 
   /* ------------------------------------------------------------------ */
   /* Hydration & persistence                                             */
@@ -268,6 +256,7 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
     };
     setActiveRace({ runId: nextRunId, config });
     setStatus('countdown');
+    scrollToArenaOnMobile();
   };
 
   const handleGo = () => {
@@ -330,6 +319,7 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
     };
     setActiveRace({ runId: nextRunId, config });
     setStatus('countdown');
+    scrollToArenaOnMobile();
   };
 
   const handleReplay = () => {
@@ -480,8 +470,8 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
         )}
 
         {/* Main grid */}
-        <section className="grid items-start gap-5 lg:grid-cols-[minmax(320px,350px)_minmax(0,1fr)] lg:gap-4 xl:grid-cols-[390px_minmax(0,1fr)] xl:gap-5">
-          <div className="min-w-0">
+        <section className="grid items-start gap-4 lg:grid-cols-[minmax(320px,350px)_minmax(0,1fr)] lg:gap-4 xl:grid-cols-[390px_minmax(0,1fr)] xl:gap-5">
+          <div className="order-2 min-w-0 lg:order-1">
             <SetupPanel
               rawText={rawText}
               entryCount={entries.length}
@@ -501,19 +491,19 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
             />
           </div>
 
-          <div className="min-w-0 space-y-5 lg:space-y-3">
+          <div ref={arenaRef} className="order-1 min-w-0 space-y-4 lg:order-2 lg:space-y-3">
             {/* Race arena card */}
-            <Card className="overflow-hidden rounded-3xl border-2 border-[#f0dcb6] bg-[#fffdf8] shadow-sticker">
-              <CardHeader className="border-b border-dashed border-[#ecd9b8] bg-gradient-to-r from-[#eaf7ff] via-[#f7fcff] to-[#fffdf8] pb-4 lg:px-4 lg:py-2.5 lg:pb-2">
-                <div className="flex flex-wrap items-start justify-between gap-3 lg:items-center lg:gap-2">
+            <Card className="-mx-4 overflow-hidden rounded-none border-x-0 border-y-2 border-[#f0dcb6] bg-[#fffdf8] shadow-sticker sm:mx-0 sm:rounded-3xl sm:border-x-2">
+              <CardHeader className="border-b border-dashed border-[#ecd9b8] bg-gradient-to-r from-[#eaf7ff] via-[#f7fcff] to-[#fffdf8] px-4 py-2.5 sm:pb-4 lg:px-4 lg:py-2.5 lg:pb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 lg:gap-2">
                   <div className="min-w-0">
-                    <CardTitle className="flex items-center gap-2 text-2xl lg:text-lg">
-                      <span className="grid size-9 place-items-center rounded-xl bg-[#cfefff] text-[#1b6fa8] shadow-[0_3px_0_#a6d5f2] lg:size-7 lg:rounded-lg">
-                        <Flag className="size-5 lg:size-4" />
+                    <CardTitle className="flex items-center gap-2 text-lg lg:text-lg">
+                      <span className="grid size-7 place-items-center rounded-lg bg-[#cfefff] text-[#1b6fa8] shadow-[0_3px_0_#a6d5f2] lg:size-7 lg:rounded-lg">
+                        <Flag className="size-4" />
                       </span>
                       Sân vận động ỤM BÒ
                     </CardTitle>
-                    <p className="mt-1.5 max-w-2xl text-[13px] font-semibold text-muted-foreground lg:mt-0.5 lg:text-[11.5px]">
+                    <p className="mt-1 hidden max-w-2xl text-[13px] font-semibold text-muted-foreground sm:block lg:mt-0.5 lg:text-[11.5px]">
                       {statusMeta.subtitle}
                     </p>
                   </div>
@@ -521,7 +511,7 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
                     <Badge
                       variant={statusMeta.badge}
                       className={cn(
-                        'gap-1 px-2.5 py-1.5 text-[10.5px] tracking-normal lg:px-2 lg:py-1 lg:text-[10px]',
+                        'gap-1 px-2 py-1 text-[10px] tracking-normal lg:px-2 lg:py-1 lg:text-[10px]',
                         status === 'racing' && 'animate-live-pulse',
                       )}
                     >
@@ -531,16 +521,18 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="p-2.5 sm:p-3.5 lg:p-2">
-                <RaceCanvas
-                  entries={entries}
-                  seed={seed}
-                  activeRace={activeRace}
-                  idleHint={idleHint}
-                  onGo={handleGo}
-                  onFinish={handleRaceFinish}
-                />
-                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 px-1 text-[11px] font-bold text-muted-foreground lg:mt-1.5 lg:text-[10px]">
+              <CardContent className="p-0 sm:p-2.5 lg:p-2">
+                <div className="[&_.race-stage]:aspect-[3/2] sm:[&_.race-stage]:aspect-video">
+                  <RaceCanvas
+                    entries={entries}
+                    seed={seed}
+                    activeRace={activeRace}
+                    idleHint={idleHint}
+                    onGo={handleGo}
+                    onFinish={handleRaceFinish}
+                  />
+                </div>
+                <div className="mt-0 flex flex-wrap items-center justify-between gap-1.5 px-3 py-2 text-[10.5px] font-bold text-muted-foreground sm:mt-2.5 sm:px-1 sm:py-0 sm:text-[11px] lg:mt-1.5 lg:text-[10px]">
                   <span>
                     {mode === 'winner'
                       ? 'Chế độ: Chọn 1 người thắng — bò đầu tiên qua VỀ ĐÍCH là người thắng cuộc!'
@@ -552,26 +544,6 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
                 </div>
               </CardContent>
             </Card>
-
-            {/* Quick guide */}
-            <div className="grid gap-2.5 sm:grid-cols-3 lg:hidden">
-              {QUICK_GUIDE.map((item) => (
-                <div
-                  key={item.step}
-                  className="rounded-2xl border-2 border-dashed border-[#e6cfa5] bg-[#fffaf0]/85 px-3.5 py-3"
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white text-sm shadow-[0_2px_0_#e6cfa5]">
-                      {item.emoji}
-                    </span>
-                    <p className="text-[13px] font-extrabold text-brand-brown">
-                      <span className="text-[#b45309]">{item.step}.</span> {item.title}
-                    </p>
-                  </div>
-                  <p className="mt-1.5 text-[11.5px] font-semibold leading-relaxed text-muted-foreground">{item.text}</p>
-                </div>
-              ))}
-            </div>
           </div>
         </section>
 

@@ -1994,7 +1994,7 @@ export function RaceCanvas({
     <div className="race-stage relative aspect-video w-full overflow-hidden rounded-[22px] border-2 border-[#c9b58f] bg-[#bfeaff] shadow-[inset_0_2px_0_rgba(255,255,255,0.45)] select-none">
       <canvas
         ref={canvasRef}
-        className="block h-full w-full"
+        className="block h-full w-full object-cover"
         role="img"
         aria-label="Đường đua bò: cả đàn bò đang tranh tài trên đồng cỏ xanh"
       />
