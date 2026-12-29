@@ -50,6 +50,8 @@ interface SetupPanelProps {
   status: RaceStatus;
   activePresetId: string | null;
   shareLabel?: string;
+  /** Prefix for DOM ids when the panel is rendered in more than one place (e.g. mobile dialog). */
+  idPrefix?: string;
   onTextChange: (raw: string) => void;
   onApplyPreset: (preset: QuickPreset) => void;
   onDurationChange: (value: RaceDuration) => void;
@@ -70,6 +72,7 @@ export function SetupPanel({
   status,
   activePresetId,
   shareLabel = 'Copy link mời',
+  idPrefix = '',
   onTextChange,
   onApplyPreset,
   onDurationChange,
@@ -87,6 +90,9 @@ export function SetupPanel({
       : null;
   const lockHint = locked ? 'Đang khóa trong lúc đua — chờ bò về đích nhé!' : null;
   const selectedDuration = DURATION_OPTIONS.find((option) => option.value === durationSec) ?? DURATION_OPTIONS[1];
+  const listInputId = `${idPrefix}cow-list-input`;
+  const listHintId = `${idPrefix}cow-list-hint`;
+  const removeSwitchId = `${idPrefix}remove-winner-switch`;
 
   const startLabel =
     status === 'countdown'
@@ -122,13 +128,13 @@ export function SetupPanel({
         {/* 1. Entries */}
         <section className="space-y-2 lg:space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <Label htmlFor="cow-list-input" className="text-[15px] lg:text-xs">
+            <Label htmlFor={listInputId} className="text-[15px] lg:text-xs">
               Danh sách người chơi / ý kiến
             </Label>
             <span className="text-[11px] font-bold text-muted-foreground lg:text-[10px]">Tự động lưu trên máy</span>
           </div>
           <Textarea
-            id="cow-list-input"
+            id={listInputId}
             value={rawText}
             onChange={(event) => onTextChange(event.target.value)}
             disabled={locked}
@@ -137,9 +143,9 @@ export function SetupPanel({
             spellCheck={false}
             placeholder={'Mỗi dòng một cái tên...\nVí dụ:\nAn\nBình\nChi\nDũng'}
             className="min-h-[168px] resize-y text-[15px] leading-7 lg:h-[88px] lg:min-h-0 lg:resize-none lg:py-1.5 lg:text-[13px] lg:leading-5"
-            aria-describedby="cow-list-hint"
+            aria-describedby={listHintId}
           />
-          <div id="cow-list-hint" className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-semibold lg:text-[10px]">
+          <div id={listHintId} className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-semibold lg:text-[10px]">
             {tooFewCows ? (
               <span className="text-[#c2364d]">Cần ít nhất {MIN_COWS} dòng để bắt đầu nhé!</span>
             ) : (
@@ -307,7 +313,7 @@ export function SetupPanel({
           <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-[#ecd9b8] bg-white/75 px-3 py-2.5 lg:rounded-lg lg:px-2.5 lg:py-1.5">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <Label htmlFor="remove-winner-switch" className="cursor-pointer text-[13.5px] leading-snug lg:text-[11px]">
+                <Label htmlFor={removeSwitchId} className="cursor-pointer text-[13.5px] leading-snug lg:text-[11px]">
                   Loại bò thắng khỏi danh sách sau khi đua
                 </Label>
                 <Hint content="Bật kiểu chơi loại dần: quán quân ván này sẽ được rút khỏi danh sách để ván sau đấu tiếp với các chú bò còn lại.">
@@ -319,7 +325,7 @@ export function SetupPanel({
               </p>
             </div>
             <Switch
-              id="remove-winner-switch"
+              id={removeSwitchId}
               checked={removeWinner}
               disabled={locked}
               onCheckedChange={onRemoveWinnerChange}

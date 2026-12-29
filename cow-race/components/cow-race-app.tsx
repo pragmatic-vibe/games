@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Flag, Plus, Users } from 'lucide-react';
+import { Flag, Play, Plus, Settings2, Sparkles, Users } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { AppHeader } from '@/components/app-header';
@@ -98,6 +98,7 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
   const [results, setResults] = useState<RaceResults | null>(null);
   const [winnerOpen, setWinnerOpen] = useState(false);
   const [roomInfoOpen, setRoomInfoOpen] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(false);
 
   const didHydrateRef = useRef(false);
   const runIdRef = useRef(0);
@@ -367,6 +368,33 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
     window.location.assign(`/room/${roomId}`);
   };
 
+  const mobileStartLabel =
+    status === 'countdown'
+      ? 'Chuẩn bị ỤM BÒ...'
+      : status === 'racing'
+        ? 'Bò đang phi...'
+        : status === 'finished'
+          ? 'Đã về đích!'
+          : 'Bắt đầu đua!';
+
+  const setupPanelProps = {
+    rawText,
+    entryCount: entries.length,
+    durationSec,
+    mode,
+    removeWinner,
+    locked,
+    status,
+    activePresetId,
+    onTextChange: handleTextChange,
+    onApplyPreset: handleApplyPreset,
+    onDurationChange: handleDurationChange,
+    onModeChange: handleModeChange,
+    onRemoveWinnerChange: handleRemoveWinnerChange,
+    onShuffle: handleShuffle,
+    onStart: handleStartRace,
+  };
+
   /* ------------------------------------------------------------------ */
   /* Render                                                              */
   /* ------------------------------------------------------------------ */
@@ -471,24 +499,8 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
 
         {/* Main grid */}
         <section className="grid items-start gap-4 lg:grid-cols-[minmax(320px,350px)_minmax(0,1fr)] lg:gap-4 xl:grid-cols-[390px_minmax(0,1fr)] xl:gap-5">
-          <div className="order-2 min-w-0 lg:order-1">
-            <SetupPanel
-              rawText={rawText}
-              entryCount={entries.length}
-              durationSec={durationSec}
-              mode={mode}
-              removeWinner={removeWinner}
-              locked={locked}
-              status={status}
-              activePresetId={activePresetId}
-              onTextChange={handleTextChange}
-              onApplyPreset={handleApplyPreset}
-              onDurationChange={handleDurationChange}
-              onModeChange={handleModeChange}
-              onRemoveWinnerChange={handleRemoveWinnerChange}
-              onShuffle={handleShuffle}
-              onStart={handleStartRace}
-            />
+          <div className="order-2 hidden min-w-0 lg:order-1 lg:block">
+            <SetupPanel {...setupPanelProps} />
           </div>
 
           <div ref={arenaRef} className="order-1 min-w-0 space-y-4 lg:order-2 lg:space-y-3">
@@ -532,7 +544,7 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
                     onFinish={handleRaceFinish}
                   />
                 </div>
-                <div className="mt-0 flex flex-wrap items-center justify-between gap-1.5 px-3 py-2 text-[10.5px] font-bold text-muted-foreground sm:mt-2.5 sm:px-1 sm:py-0 sm:text-[11px] lg:mt-1.5 lg:text-[10px]">
+                <div className="mt-0 hidden flex-wrap items-center justify-between gap-1.5 px-3 py-2 text-[10.5px] font-bold text-muted-foreground sm:mt-2.5 sm:flex sm:px-1 sm:py-0 sm:text-[11px] lg:mt-1.5 lg:text-[10px]">
                   <span>
                     {mode === 'winner'
                       ? 'Chế độ: Chọn 1 người thắng — bò đầu tiên qua VỀ ĐÍCH là người thắng cuộc!'
@@ -544,15 +556,60 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
                 </div>
               </CardContent>
             </Card>
+
+            {/* Mobile-only action row: settings popup + start */}
+            <div className="flex items-center gap-2 lg:hidden">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={locked}
+                onClick={() => setSetupOpen(true)}
+                className="h-12 shrink-0 rounded-2xl border-2 px-4 text-sm font-extrabold"
+              >
+                <Settings2 className="size-4" />
+                Thiết lập
+              </Button>
+              <Button
+                type="button"
+                variant="default"
+                disabled={locked || entries.length < MIN_COWS}
+                onClick={handleStartRace}
+                className="h-12 flex-1 rounded-2xl text-base tracking-tight"
+              >
+                {status === 'idle' ? <Play className="size-4 fill-current" /> : <Sparkles className="size-4" />}
+                {mobileStartLabel}
+              </Button>
+            </div>
           </div>
         </section>
 
-        <footer className="mt-10 space-y-1 text-center text-[11.5px] font-semibold text-muted-foreground lg:hidden">
-          <p>
-            Đua Bò ỤM BÒ chỉ để chọn lựa vui vẻ cùng hội bạn — không thu phí, không quảng cáo 💚
-          </p>
-          <p>Chúc cả quán ỤM BÒ thật vui! 🐄💨</p>
-        </footer>
+        {/* Mobile setup popup */}
+        <Dialog open={setupOpen} onOpenChange={setSetupOpen}>
+          <DialogContent
+            className="max-w-[430px] gap-2 overflow-hidden border-0 bg-transparent p-0 shadow-none"
+            showCloseButton={false}
+          >
+            <DialogTitle className="sr-only">Thiết lập đường đua</DialogTitle>
+            <div className="pretty-scroll max-h-[80vh] overflow-y-auto rounded-3xl">
+              <SetupPanel
+                {...setupPanelProps}
+                idPrefix="mobile-"
+                onStart={() => {
+                  setSetupOpen(false);
+                  handleStartRace();
+                }}
+              />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setSetupOpen(false)}
+              className="h-11 w-full rounded-2xl border-2 bg-white text-sm font-extrabold"
+            >
+              Đóng
+            </Button>
+          </DialogContent>
+        </Dialog>
       </main>
 
       <WinnerDialog
