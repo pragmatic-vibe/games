@@ -390,54 +390,31 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
         <div className="absolute bottom-0 left-1/3 size-96 rounded-full bg-[#ffd0dc]/30 blur-3xl" />
       </div>
 
-      <main className="relative mx-auto w-full max-w-[1420px] px-4 pt-5 pb-24 sm:px-6 lg:px-8 lg:pb-14">
+      <main className="relative mx-auto w-full max-w-[1420px] px-4 pt-4 pb-24 sm:px-6 lg:px-8 lg:pt-2.5 lg:pb-3">
         {topNotice}
-        <AppHeader muted={muted} onToggleMute={handleToggleMute} />
-
-        {/* Watch-party CTA — compact bar on desktop, popup trigger on mobile */}
-        {showRoomCta && (
-          <section className="mb-4 hidden overflow-hidden rounded-3xl border-2 border-[#f0dcb6] bg-[#fffdf8] shadow-sticker lg:block">
-            <div className="flex items-center justify-between gap-4 bg-gradient-to-r from-[#e6f6ff] via-[#fff8e6] to-[#ffe7cf] px-5 py-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-[#d4efff] text-[#1b6fa8] shadow-[0_3px_0_#a6d5f2]">
-                  <Users className="size-5" />
-                </span>
-                <div className="min-w-0">
-                  <h2 className="font-display text-lg leading-tight font-extrabold text-brand-brown">
-                    Mời cả quán xem chung một cuộc đua!
-                  </h2>
-                  <p className="truncate text-xs font-semibold text-muted-foreground">
-                    Mở phòng, gửi link cho hội bạn — cùng đếm ngược 3… 2… 1… và cổ vũ cho chú bò cưng về đích!
-                  </p>
-                </div>
-              </div>
-              <Hint
-                content={
-                  roomConfigured
-                    ? 'Mở phòng xem chung rồi gửi link mời hội bạn vào cổ vũ nhé!'
-                    : 'Phòng xem chung đang tạm tắt — chơi tạm một màn hình bên dưới nhé!'
-                }
-                className="block"
+        <AppHeader muted={muted} onToggleMute={handleToggleMute}>
+          {showRoomCta && (
+            <Hint
+              content={
+                roomConfigured
+                  ? 'Mở phòng xem chung rồi gửi link mời hội bạn vào cổ vũ nhé!'
+                  : 'Phòng xem chung đang tạm tắt — chơi tạm một màn hình bên dưới nhé!'
+              }
+              className="hidden lg:block"
+            >
+              <Button
+                type="button"
+                variant={roomConfigured ? 'accent' : 'secondary'}
+                disabled={!roomConfigured}
+                onClick={handleCreateRoom}
+                className="h-10 rounded-xl px-4 text-sm"
               >
-                <Button
-                  type="button"
-                  variant={roomConfigured ? 'accent' : 'secondary'}
-                  disabled={!roomConfigured}
-                  onClick={handleCreateRoom}
-                  className="h-10 shrink-0 rounded-xl px-4 text-sm"
-                >
-                  <Plus className="size-4" />
-                  Tạo phòng đua mới
-                </Button>
-              </Hint>
-            </div>
-            {!roomConfigured && (
-              <p className="border-t border-[#ecd9b8] bg-[#fffaf0] px-5 py-2 text-[11.5px] font-semibold text-brand-brown-soft">
-                Phòng xem chung đang tạm tắt — bạn vẫn chơi vui một màn hình bên dưới nhé!
-              </p>
-            )}
-          </section>
-        )}
+                <Plus className="size-4" />
+                Tạo phòng đua mới
+              </Button>
+            </Hint>
+          )}
+        </AppHeader>
 
         {showRoomCta && (
           <>
@@ -503,7 +480,7 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
         )}
 
         {/* Main grid */}
-        <section className="grid items-start gap-5 lg:grid-cols-[minmax(350px,410px)_minmax(0,1fr)] xl:grid-cols-[430px_minmax(0,1fr)] xl:gap-6">
+        <section className="grid items-start gap-5 lg:grid-cols-[minmax(320px,350px)_minmax(0,1fr)] lg:gap-4 xl:grid-cols-[390px_minmax(0,1fr)] xl:gap-5">
           <div className="min-w-0">
             <SetupPanel
               rawText={rawText}
@@ -524,25 +501,27 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
             />
           </div>
 
-          <div className="min-w-0 space-y-5">
+          <div className="min-w-0 space-y-5 lg:space-y-3">
             {/* Race arena card */}
             <Card className="overflow-hidden rounded-3xl border-2 border-[#f0dcb6] bg-[#fffdf8] shadow-sticker">
-              <CardHeader className="border-b border-dashed border-[#ecd9b8] bg-gradient-to-r from-[#eaf7ff] via-[#f7fcff] to-[#fffdf8] pb-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
+              <CardHeader className="border-b border-dashed border-[#ecd9b8] bg-gradient-to-r from-[#eaf7ff] via-[#f7fcff] to-[#fffdf8] pb-4 lg:px-4 lg:py-2.5 lg:pb-2">
+                <div className="flex flex-wrap items-start justify-between gap-3 lg:items-center lg:gap-2">
                   <div className="min-w-0">
-                    <CardTitle className="flex items-center gap-2 text-2xl">
-                      <span className="grid size-9 place-items-center rounded-xl bg-[#cfefff] text-[#1b6fa8] shadow-[0_3px_0_#a6d5f2]">
-                        <Flag className="size-5" />
+                    <CardTitle className="flex items-center gap-2 text-2xl lg:text-lg">
+                      <span className="grid size-9 place-items-center rounded-xl bg-[#cfefff] text-[#1b6fa8] shadow-[0_3px_0_#a6d5f2] lg:size-7 lg:rounded-lg">
+                        <Flag className="size-5 lg:size-4" />
                       </span>
                       Sân vận động ỤM BÒ
                     </CardTitle>
-                    <p className="mt-1.5 max-w-2xl text-[13px] font-semibold text-muted-foreground">{statusMeta.subtitle}</p>
+                    <p className="mt-1.5 max-w-2xl text-[13px] font-semibold text-muted-foreground lg:mt-0.5 lg:text-[11.5px]">
+                      {statusMeta.subtitle}
+                    </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge
                       variant={statusMeta.badge}
                       className={cn(
-                        'gap-1 px-2.5 py-1.5 text-[10.5px] tracking-normal',
+                        'gap-1 px-2.5 py-1.5 text-[10.5px] tracking-normal lg:px-2 lg:py-1 lg:text-[10px]',
                         status === 'racing' && 'animate-live-pulse',
                       )}
                     >
@@ -552,7 +531,7 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="p-2.5 sm:p-3.5">
+              <CardContent className="p-2.5 sm:p-3.5 lg:p-2">
                 <RaceCanvas
                   entries={entries}
                   seed={seed}
@@ -561,7 +540,7 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
                   onGo={handleGo}
                   onFinish={handleRaceFinish}
                 />
-                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 px-1 text-[11px] font-bold text-muted-foreground">
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 px-1 text-[11px] font-bold text-muted-foreground lg:mt-1.5 lg:text-[10px]">
                   <span>
                     {mode === 'winner'
                       ? 'Chế độ: Chọn 1 người thắng — bò đầu tiên qua VỀ ĐÍCH là người thắng cuộc!'
@@ -575,7 +554,7 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
             </Card>
 
             {/* Quick guide */}
-            <div className="grid gap-2.5 sm:grid-cols-3">
+            <div className="grid gap-2.5 sm:grid-cols-3 lg:hidden">
               {QUICK_GUIDE.map((item) => (
                 <div
                   key={item.step}
@@ -596,7 +575,7 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
           </div>
         </section>
 
-        <footer className="mt-10 space-y-1 text-center text-[11.5px] font-semibold text-muted-foreground">
+        <footer className="mt-10 space-y-1 text-center text-[11.5px] font-semibold text-muted-foreground lg:hidden">
           <p>
             Đua Bò ỤM BÒ chỉ để chọn lựa vui vẻ cùng hội bạn — không thu phí, không quảng cáo 💚
           </p>

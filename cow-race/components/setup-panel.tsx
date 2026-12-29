@@ -99,33 +99,33 @@ export function SetupPanel({
 
   return (
     <Card className="overflow-hidden rounded-3xl border-2 border-[#f0dcb6] bg-[#fffdf8] shadow-sticker">
-      <CardHeader className="border-b border-dashed border-[#ecd9b8] bg-gradient-to-r from-[#fff4dc] via-[#fffaf0] to-[#fffdf8] pb-4">
-        <div className="flex items-start justify-between gap-3">
+      <CardHeader className="border-b border-dashed border-[#ecd9b8] bg-gradient-to-r from-[#fff4dc] via-[#fffaf0] to-[#fffdf8] pb-4 lg:px-4 lg:py-2.5 lg:pb-2">
+        <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <CardTitle className="flex items-center gap-2 text-2xl">
-              <span className="grid size-9 place-items-center rounded-xl bg-[#ffe3a9] text-[#8a4f0d] shadow-[0_3px_0_#e4bf79]">
-                <Settings2 className="size-5" />
+            <CardTitle className="flex items-center gap-2 text-2xl lg:text-lg">
+              <span className="grid size-9 place-items-center rounded-xl bg-[#ffe3a9] text-[#8a4f0d] shadow-[0_3px_0_#e4bf79] lg:size-7 lg:rounded-lg">
+                <Settings2 className="size-5 lg:size-4" />
               </span>
               Thiết lập đường đua
             </CardTitle>
-            <p className="mt-1.5 text-[13px] font-semibold text-muted-foreground">
+            <p className="mt-1.5 text-[13px] font-semibold text-muted-foreground lg:hidden">
               Nhập danh sách, chọn luật chơi rồi bấm ỤM BÒ thôi!
             </p>
           </div>
-          <Badge variant={tooFewCows ? 'pink' : 'green'} className="mt-1 shrink-0 px-3 py-1 text-xs">
+          <Badge variant={tooFewCows ? 'pink' : 'green'} className="shrink-0 px-3 py-1 text-xs lg:px-2 lg:py-0.5 lg:text-[10px]">
             {entryCount} chú bò
           </Badge>
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-6 pt-5">
+      <CardContent className="space-y-6 pt-5 lg:space-y-3 lg:px-4 lg:py-3">
         {/* 1. Entries */}
-        <section className="space-y-2">
+        <section className="space-y-2 lg:space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <Label htmlFor="cow-list-input" className="text-[15px]">
+            <Label htmlFor="cow-list-input" className="text-[15px] lg:text-xs">
               Danh sách người chơi / ý kiến
             </Label>
-            <span className="text-[11px] font-bold text-muted-foreground">Tự động lưu trên máy</span>
+            <span className="text-[11px] font-bold text-muted-foreground lg:text-[10px]">Tự động lưu trên máy</span>
           </div>
           <Textarea
             id="cow-list-input"
@@ -136,10 +136,10 @@ export function SetupPanel({
             maxLength={6000}
             spellCheck={false}
             placeholder={'Mỗi dòng một cái tên...\nVí dụ:\nAn\nBình\nChi\nDũng'}
-            className="min-h-[168px] resize-y text-[15px] leading-7"
+            className="min-h-[168px] resize-y text-[15px] leading-7 lg:h-[88px] lg:min-h-0 lg:resize-none lg:py-1.5 lg:text-[13px] lg:leading-5"
             aria-describedby="cow-list-hint"
           />
-          <div id="cow-list-hint" className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-semibold">
+          <div id="cow-list-hint" className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-semibold lg:text-[10px]">
             {tooFewCows ? (
               <span className="text-[#c2364d]">Cần ít nhất {MIN_COWS} dòng để bắt đầu nhé!</span>
             ) : (
@@ -152,13 +152,13 @@ export function SetupPanel({
         </section>
 
         {/* 2. Quick presets */}
-        <section className="space-y-2.5">
+        <section className="space-y-2.5 lg:space-y-1.5">
           <div className="flex items-center gap-2">
-            <Sparkles className="size-4 text-[#d97706]" />
-            <h3 className="text-[15px] font-extrabold text-brand-brown">Mẫu nhanh</h3>
-            <span className="text-xs font-semibold text-muted-foreground">Chọn mẫu có sẵn cho nhanh</span>
+            <Sparkles className="size-4 text-[#d97706] lg:size-3.5" />
+            <h3 className="text-[15px] font-extrabold text-brand-brown lg:text-xs">Mẫu nhanh</h3>
+            <span className="text-xs font-semibold text-muted-foreground lg:hidden">Chọn mẫu có sẵn cho nhanh</span>
           </div>
-          <div className="grid gap-2">
+          <div className="grid gap-2 lg:grid-cols-3 lg:gap-1.5">
             {QUICK_PRESETS.map((preset) => {
               const Icon = PRESET_ICONS[preset.id] ?? Sparkles;
               const active = activePresetId === preset.id;
@@ -169,7 +169,7 @@ export function SetupPanel({
                   disabled={locked}
                   onClick={() => onApplyPreset(preset)}
                   className={cn(
-                    'group flex w-full items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-left transition-all',
+                    'group flex w-full items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-left transition-all lg:flex-col lg:gap-1 lg:rounded-xl lg:px-2 lg:py-1.5 lg:text-center',
                     active
                       ? 'border-primary/70 bg-[#ebf8ea] shadow-[0_3px_0_0_#bfe2b8]'
                       : 'border-[#ecd9b8] bg-white/80 hover:-translate-y-0.5 hover:border-[#d5b47c] hover:bg-[#fff8ea] hover:shadow-[0_3px_0_0_#e2c694]',
@@ -178,19 +178,23 @@ export function SetupPanel({
                 >
                   <span
                     className={cn(
-                      'grid size-9 shrink-0 place-items-center rounded-xl',
+                      'grid size-9 shrink-0 place-items-center rounded-xl lg:size-6 lg:rounded-lg',
                       active ? 'bg-primary text-white' : 'bg-[#fff0d2] text-[#a35f12]',
                     )}
                   >
-                    <Icon className="size-[18px]" />
+                    <Icon className="size-[18px] lg:size-3.5" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-extrabold text-brand-brown">{preset.label}</span>
-                    <span className="block truncate text-[11.5px] font-semibold text-muted-foreground">{preset.hint}</span>
+                    <span className="block truncate text-sm font-extrabold text-brand-brown lg:text-[11px]">
+                      {preset.label}
+                    </span>
+                    <span className="block truncate text-[11.5px] font-semibold text-muted-foreground lg:hidden">
+                      {preset.hint}
+                    </span>
                   </span>
                   <ChevronRight
                     className={cn(
-                      'size-4 shrink-0 transition-transform',
+                      'hidden size-4 shrink-0 transition-transform lg:block lg:size-3',
                       active ? 'text-primary' : 'text-[#b79a72] group-hover:translate-x-0.5',
                     )}
                   />
@@ -201,10 +205,10 @@ export function SetupPanel({
         </section>
 
         {/* 3. Race customisation */}
-        <section className="space-y-4 rounded-2xl border-2 border-dashed border-[#ead6b2] bg-[#fffaf0] p-3.5">
+        <section className="space-y-4 rounded-2xl border-2 border-dashed border-[#ead6b2] bg-[#fffaf0] p-3.5 lg:space-y-2 lg:rounded-xl lg:p-2.5">
           <div className="flex items-center gap-2">
-            <Timer className="size-4 text-[#2f9b50]" />
-            <h3 className="text-[15px] font-extrabold text-brand-brown">Tùy chỉnh đường đua</h3>
+            <Timer className="size-4 text-[#2f9b50] lg:size-3.5" />
+            <h3 className="text-[15px] font-extrabold text-brand-brown lg:text-xs">Tùy chỉnh đường đua</h3>
             {locked && (
               <Badge variant="muted" className="ml-auto gap-1 normal-case tracking-normal">
                 <Lock className="size-3" /> Đang khóa
@@ -213,12 +217,12 @@ export function SetupPanel({
           </div>
 
           {/* Duration */}
-          <div className="space-y-2">
+          <div className="space-y-2 lg:space-y-1">
             <div className="flex items-center justify-between gap-2">
-              <Label className="text-[13.5px]">Thời lượng</Label>
-              <span className="text-[11.5px] font-bold text-muted-foreground">{selectedDuration.hint}</span>
+              <Label className="text-[13.5px] lg:text-[11px]">Thời lượng</Label>
+              <span className="text-[11.5px] font-bold text-muted-foreground lg:text-[10px]">{selectedDuration.hint}</span>
             </div>
-            <div className="grid grid-cols-3 gap-2" role="group" aria-label="Chọn thời lượng cuộc đua">
+            <div className="grid grid-cols-3 gap-2 lg:gap-1.5" role="group" aria-label="Chọn thời lượng cuộc đua">
               {DURATION_OPTIONS.map((option) => {
                 const active = durationSec === option.value;
                 return (
@@ -229,7 +233,7 @@ export function SetupPanel({
                     aria-pressed={active}
                     onClick={() => onDurationChange(option.value)}
                     className={cn(
-                      'flex flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-2 py-2 text-center transition-all',
+                      'flex flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-2 py-2 text-center transition-all lg:flex-row lg:gap-1 lg:rounded-lg lg:px-1.5 lg:py-1',
                       active
                         ? 'border-primary bg-primary text-white shadow-[0_3px_0_0_#1f6d38]'
                         : 'border-[#e6cfa5] bg-white/85 text-brand-brown hover:border-[#cfae74] hover:bg-white',
@@ -237,9 +241,9 @@ export function SetupPanel({
                       locked && 'cursor-not-allowed',
                     )}
                   >
-                    <span className="text-base leading-none">{option.emoji}</span>
-                    <span className="text-sm font-extrabold leading-tight">{option.label}</span>
-                    <span className={cn('text-[11px] font-bold', active ? 'text-white/85' : 'text-muted-foreground')}>
+                    <span className="text-base leading-none lg:text-xs">{option.emoji}</span>
+                    <span className="text-sm font-extrabold leading-tight lg:text-[11px]">{option.label}</span>
+                    <span className={cn('text-[11px] font-bold lg:text-[10px]', active ? 'text-white/85' : 'text-muted-foreground')}>
                       {option.value} giây
                     </span>
                   </button>
@@ -249,27 +253,27 @@ export function SetupPanel({
           </div>
 
           {/* Mode */}
-          <div className="space-y-2">
-            <Label className="text-[13.5px]">Chế độ</Label>
-            <div className="grid grid-cols-2 gap-2" role="group" aria-label="Chọn chế độ đua">
+          <div className="space-y-2 lg:space-y-1">
+            <Label className="text-[13.5px] lg:text-[11px]">Chế độ</Label>
+            <div className="grid grid-cols-2 gap-2 lg:gap-1.5" role="group" aria-label="Chọn chế độ đua">
               <button
                 type="button"
                 disabled={locked}
                 aria-pressed={mode === 'winner'}
                 onClick={() => onModeChange('winner')}
                 className={cn(
-                  'flex items-start gap-2 rounded-xl border-2 px-3 py-2.5 text-left transition-all',
+                  'flex items-start gap-2 rounded-xl border-2 px-3 py-2.5 text-left transition-all lg:items-center lg:rounded-lg lg:px-2 lg:py-1.5',
                   mode === 'winner'
-                    ? 'border-[#e07a20] bg-[#fff1dc] text-brand-brown shadow-[0_3px_0_0_#f0c18a]'
+                    ? 'border-[#e07a20] bg-[#fff1dc] text-brand-brown shadow-[0_3px_0_0_#f0c18a] lg:shadow-[0_2px_0_0_#f0c18a]'
                     : 'border-[#e6cfa5] bg-white/85 text-brand-brown-soft hover:border-[#cfae74] hover:bg-white',
                   locked && 'cursor-not-allowed',
                   locked && mode !== 'winner' && 'opacity-50',
                 )}
               >
-                <Trophy className={cn('mt-0.5 size-4 shrink-0', mode === 'winner' ? 'text-[#d97706]' : 'text-[#b79a72]')} />
+                <Trophy className={cn('mt-0.5 size-4 shrink-0 lg:mt-0 lg:size-3.5', mode === 'winner' ? 'text-[#d97706]' : 'text-[#b79a72]')} />
                 <span className="min-w-0">
-                  <span className="block text-[13.5px] font-extrabold leading-tight">Chọn 1 người thắng</span>
-                  <span className="mt-0.5 block text-[11px] font-semibold leading-snug text-muted-foreground">
+                  <span className="block text-[13.5px] font-extrabold leading-tight lg:text-[11px]">Chọn 1 người thắng</span>
+                  <span className="mt-0.5 block text-[11px] font-semibold leading-snug text-muted-foreground lg:hidden">
                     Chú bò đầu tiên về đích là người thắng cuộc
                   </span>
                 </span>
@@ -280,18 +284,18 @@ export function SetupPanel({
                 aria-pressed={mode === 'ranking'}
                 onClick={() => onModeChange('ranking')}
                 className={cn(
-                  'flex items-start gap-2 rounded-xl border-2 px-3 py-2.5 text-left transition-all',
+                  'flex items-start gap-2 rounded-xl border-2 px-3 py-2.5 text-left transition-all lg:items-center lg:rounded-lg lg:px-2 lg:py-1.5',
                   mode === 'ranking'
-                    ? 'border-[#3b82f6] bg-[#edf6ff] text-brand-brown shadow-[0_3px_0_0_#b7d6fb]'
+                    ? 'border-[#3b82f6] bg-[#edf6ff] text-brand-brown shadow-[0_3px_0_0_#b7d6fb] lg:shadow-[0_2px_0_0_#b7d6fb]'
                     : 'border-[#e6cfa5] bg-white/85 text-brand-brown-soft hover:border-[#cfae74] hover:bg-white',
                   locked && 'cursor-not-allowed',
                   locked && mode !== 'ranking' && 'opacity-50',
                 )}
               >
-                <ListOrdered className={cn('mt-0.5 size-4 shrink-0', mode === 'ranking' ? 'text-[#2f7fe0]' : 'text-[#b79a72]')} />
+                <ListOrdered className={cn('mt-0.5 size-4 shrink-0 lg:mt-0 lg:size-3.5', mode === 'ranking' ? 'text-[#2f7fe0]' : 'text-[#b79a72]')} />
                 <span className="min-w-0">
-                  <span className="block text-[13.5px] font-extrabold leading-tight">Xếp hạng toàn bộ</span>
-                  <span className="mt-0.5 block text-[11px] font-semibold leading-snug text-muted-foreground">
+                  <span className="block text-[13.5px] font-extrabold leading-tight lg:text-[11px]">Xếp hạng toàn bộ</span>
+                  <span className="mt-0.5 block text-[11px] font-semibold leading-snug text-muted-foreground lg:hidden">
                     Chờ tất cả bò về đích rồi xếp hạng 1–2–3...
                   </span>
                 </span>
@@ -300,17 +304,17 @@ export function SetupPanel({
           </div>
 
           {/* Remove winner switch */}
-          <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-[#ecd9b8] bg-white/75 px-3 py-2.5">
+          <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-[#ecd9b8] bg-white/75 px-3 py-2.5 lg:rounded-lg lg:px-2.5 lg:py-1.5">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <Label htmlFor="remove-winner-switch" className="cursor-pointer text-[13.5px] leading-snug">
+                <Label htmlFor="remove-winner-switch" className="cursor-pointer text-[13.5px] leading-snug lg:text-[11px]">
                   Loại bò thắng khỏi danh sách sau khi đua
                 </Label>
                 <Hint content="Bật kiểu chơi loại dần: quán quân ván này sẽ được rút khỏi danh sách để ván sau đấu tiếp với các chú bò còn lại.">
-                  <Info className="size-3.5 text-muted-foreground" />
+                  <Info className="size-3.5 text-muted-foreground lg:size-3" />
                 </Hint>
               </div>
-              <p className="mt-0.5 text-[11.5px] font-semibold text-muted-foreground">
+              <p className="mt-0.5 text-[11.5px] font-semibold text-muted-foreground lg:hidden">
                 Kiểu loại dần — chơi vui kiểu “ai trả tiền cà phê?”
               </p>
             </div>
@@ -325,17 +329,17 @@ export function SetupPanel({
         </section>
 
         {/* 4. Actions */}
-        <section className="space-y-2.5">
-          <div className="grid grid-cols-2 gap-2">
+        <section className="space-y-2.5 lg:space-y-1.5">
+          <div className="grid grid-cols-2 gap-2 lg:gap-1.5">
             <Hint content={lockHint ?? 'Xào lại thứ tự danh sách để đổi vận may cho các chú bò'} className="block w-full">
               <Button
                 type="button"
                 variant="outline"
                 disabled={locked || entryCount < 2}
                 onClick={onShuffle}
-                className="h-11 w-full rounded-xl px-3 text-[13px]"
+                className="h-11 w-full rounded-xl px-3 text-[13px] lg:h-9 lg:rounded-lg lg:text-[11px]"
               >
-                <Shuffle className="size-4" />
+                <Shuffle className="size-4 lg:size-3.5" />
                 Trộn danh sách
               </Button>
             </Hint>
@@ -349,9 +353,9 @@ export function SetupPanel({
                   variant="outline"
                   disabled={locked || entryCount < 2}
                   onClick={onShare}
-                  className="h-11 w-full rounded-xl px-3 text-[13px]"
+                  className="h-11 w-full rounded-xl px-3 text-[13px] lg:h-9 lg:rounded-lg lg:text-[11px]"
                 >
-                  <Share2 className="size-4" />
+                  <Share2 className="size-4 lg:size-3.5" />
                   {shareLabel}
                 </Button>
               </Hint>
@@ -365,9 +369,9 @@ export function SetupPanel({
               size="xl"
               disabled={locked || tooFewCows}
               onClick={onStart}
-              className="h-14 w-full rounded-2xl text-lg tracking-tight"
+              className="h-14 w-full rounded-2xl text-lg tracking-tight lg:h-11 lg:rounded-xl lg:text-sm"
             >
-              {status === 'idle' ? <Play className="size-5 fill-current" /> : <Sparkles className="size-5" />}
+              {status === 'idle' ? <Play className="size-5 fill-current lg:size-4" /> : <Sparkles className="size-5 lg:size-4" />}
               {startLabel}
             </Button>
           </Hint>
