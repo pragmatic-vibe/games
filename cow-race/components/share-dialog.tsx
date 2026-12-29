@@ -18,12 +18,11 @@ interface ShareDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   shareUrl: string;
-  seed: number;
   copied: boolean;
   onCopy: () => void;
 }
 
-export function ShareDialog({ open, onOpenChange, shareUrl, seed, copied, onCopy }: ShareDialogProps) {
+export function ShareDialog({ open, onOpenChange, shareUrl, copied, onCopy }: ShareDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl sm:max-w-xl">
@@ -45,8 +44,8 @@ export function ShareDialog({ open, onOpenChange, shareUrl, seed, copied, onCopy
           <div className="flex items-center gap-2 rounded-2xl border-2 border-[#ecd9b8] bg-[#fffaf0] px-3.5 py-2.5">
             <Sparkles className="size-4 shrink-0 text-[#d97706]" />
             <p className="text-xs font-bold leading-relaxed text-brand-brown-soft">
-              Link đã kèm <span className="font-extrabold text-brand-brown">mã may mắn #{seed}</span> và toàn bộ danh sách.
-              Ai mở cũng đua đúng một kịch bản — không sợ “bò nhà người ta chạy nhanh hơn”!
+              Link đã kèm toàn bộ danh sách, thời lượng và kiểu chơi. Ai mở cũng đua đúng một kịch bản — không sợ “bò
+              nhà người ta chạy nhanh hơn”!
             </p>
           </div>
 

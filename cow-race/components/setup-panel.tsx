@@ -342,7 +342,7 @@ export function SetupPanel({
             <Hint
               content={
                 lockHint ??
-                'Mã hoá danh sách + mã may mắn vào đường link — bạn bè mở là thấy đúng đường đua và cùng kết quả!'
+                'Mã hoá danh sách vào đường link — bạn bè mở là thấy đúng đường đua và cùng kết quả!'
               }
               className="block w-full"
             >

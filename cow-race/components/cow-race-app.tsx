@@ -148,7 +148,7 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
       setRemoveWinner(stored?.removeWinner ?? false);
       setFromShareLink(true);
       toast.success(
-        `Đã nạp đường đua chia sẻ! Cùng danh sách + mã may mắn #${shared.seed} — bấm Bắt đầu đua để xem đúng kịch bản nhé 🐄`,
+        'Đã nạp đường đua chia sẻ! Bấm Bắt đầu đua để xem đúng kịch bản nhé 🐄',
         { duration: 6000 },
       );
     } else if (stored) {
@@ -630,7 +630,6 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
         open={shareOpen}
         onOpenChange={setShareOpen}
         shareUrl={shareUrl}
-        seed={seed}
         copied={shareCopied}
         onCopy={handleCopyShare}
       />
