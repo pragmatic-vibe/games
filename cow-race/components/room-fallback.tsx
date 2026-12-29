@@ -33,20 +33,8 @@ export function RoomFallback({ roomId }: RoomFallbackProps) {
             </Badge>
           </div>
           <p className="text-xs leading-relaxed font-semibold text-brand-brown-soft">
-            Supabase Realtime chưa được cấu hình nên phòng <b>#{roomId}</b> đang tạm chuyển về{' '}
-            <b>chế độ một màn hình</b> trên máy bạn. Thêm{' '}
-            <code className="rounded bg-[#fff0d2] px-1 py-0.5 font-mono text-[11px] font-bold text-[#8a4f0d]">
-              NEXT_PUBLIC_SUPABASE_URL
-            </code>{' '}
-            và{' '}
-            <code className="rounded bg-[#fff0d2] px-1 py-0.5 font-mono text-[11px] font-bold text-[#8a4f0d]">
-              NEXT_PUBLIC_SUPABASE_ANON_KEY
-            </code>{' '}
-            vào <code className="font-mono text-[11px] font-bold">.env.local</code> (rồi khởi động lại dev server) để bật phòng
-            xem chung và link mời bạn bè nhé!
-          </p>
-          <p className="text-[11px] font-semibold text-muted-foreground">
-            Mọi tính năng đua bò, chia sẻ đường đua và kết quả vẫn hoạt động bình thường ở chế độ một màn hình bên dưới.
+            Phòng <b>#{roomId}</b> đang tạm tắt nên cả nhà chưa vào xem chung được. Trong lúc chờ, bạn vẫn chơi vui ở chế
+            độ một màn hình bên dưới nhé!
           </p>
         </div>
         <Button asChild variant="outline" size="sm" className="shrink-0 rounded-xl">

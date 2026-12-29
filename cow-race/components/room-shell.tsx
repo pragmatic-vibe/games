@@ -40,7 +40,7 @@ export function RoomShell() {
           <CardContent className="flex flex-col items-center gap-3 px-6 py-8">
             <span className="inline-block size-9 animate-spin rounded-full border-4 border-[#f0e0c2] border-t-primary" />
             <p className="font-display text-xl font-extrabold text-brand-brown">Đang vào phòng xem chung...</p>
-            <p className="text-xs font-semibold text-muted-foreground">Kết nối tới phòng và đồng bộ danh sách bò nào!</p>
+            <p className="text-xs font-semibold text-muted-foreground">Đang vào phòng xem chung — chờ chút nhé!</p>
           </CardContent>
         </Card>
       </div>

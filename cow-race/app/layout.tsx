@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Đua Bò ỤM BÒ — ỤM BÒ là chạy!',
     description:
-      'Nhập danh sách, xem chú bò nào về đích đầu tiên. Chơi vui cùng hội bạn ngay trên trình duyệt!',
+      'Nhập danh sách, xem chú bò nào về đích đầu tiên. Chơi vui cùng hội bạn ngay trên điện thoại hay máy tính!',
     type: 'website',
     locale: 'vi_VN',
   },

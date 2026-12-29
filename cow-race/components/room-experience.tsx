@@ -95,7 +95,7 @@ function RoomLoading({ roomId }: { roomId: string }) {
           <span className="inline-block size-9 animate-spin rounded-full border-4 border-[#f0e0c2] border-t-primary" />
           <p className="font-display text-xl font-extrabold text-brand-brown">Đang vào phòng #{roomId}...</p>
           <p className="text-xs font-semibold text-muted-foreground">
-            Kết nối tới phòng xem chung và đồng bộ danh sách bò nào!
+            Đang vào phòng xem chung — chờ chút nhé!
           </p>
         </CardContent>
       </Card>
@@ -852,7 +852,7 @@ export function RoomExperience({ roomId }: RoomExperienceProps) {
                     Phòng xem chung
                   </CardTitle>
                   <p className="mt-1.5 text-[13px] font-semibold text-muted-foreground">
-                    Bạn đang theo dõi với tư cách khách — mọi thay đổi từ chủ phòng sẽ tự đồng bộ về màn hình này!
+                    Bạn đang vào xem cùng cả phòng — chủ phòng chỉnh gì cũng sẽ hiện ngay trên màn hình này!
                   </p>
                 </CardHeader>
 
@@ -883,11 +883,11 @@ export function RoomExperience({ roomId }: RoomExperienceProps) {
                   <div className="flex flex-wrap items-center gap-1.5">
                     {!synced ? (
                       <Badge variant="muted" className="gap-1 normal-case tracking-normal">
-                        <Clock className="size-3 animate-pulse" /> Đang đồng bộ phòng
+                        <Clock className="size-3 animate-pulse" /> Đang vào phòng...
                       </Badge>
                     ) : (
                       <Badge variant="green" className="gap-1 normal-case tracking-normal">
-                        <Check className="size-3" /> Đã đồng bộ với chủ phòng
+                        <Check className="size-3" /> Đã vào phòng
                       </Badge>
                     )}
                     <Badge variant="outline" className="normal-case tracking-normal">
@@ -934,8 +934,8 @@ export function RoomExperience({ roomId }: RoomExperienceProps) {
                   </div>
 
                   <p className="rounded-2xl border-2 border-dashed border-[#e6cfa5] bg-[#fffaf0] px-3.5 py-2.5 text-[11.5px] leading-relaxed font-semibold text-brand-brown-soft">
-                    Chỉ chủ phòng mới có thể chỉnh danh sách, đổi cấu hình và bắt đầu cuộc đua. Bạn chỉ cần theo dõi và cổ
-                    vũ — cả phòng sẽ chạy đúng cùng một kịch bản! 🐄
+                    Chỉ chủ phòng mới có thể chỉnh danh sách, đổi luật chơi và bắt đầu cuộc đua. Bạn chỉ cần theo dõi và
+                    cổ vũ — cả phòng cùng xem chung một cuộc đua thật vui! 🐄
                   </p>
                 </CardContent>
               </Card>
@@ -975,11 +975,6 @@ export function RoomExperience({ roomId }: RoomExperienceProps) {
                               : '⏳'}
                       {room.phase === 'idle' && !isHost ? 'Chờ chủ phòng' : phaseMeta.label}
                     </Badge>
-                    {!room.race && (
-                      <Badge variant="outline" className="gap-1 px-2.5 py-1.5 text-[10.5px] tracking-normal">
-                        <Link2 className="size-3 text-[#2f7fe0]" /> /room/{roomId}
-                      </Badge>
-                    )}
                   </div>
                 </div>
               </CardHeader>
@@ -1009,8 +1004,8 @@ export function RoomExperience({ roomId }: RoomExperienceProps) {
 
         <footer className="mt-10 space-y-1 text-center text-[11.5px] font-semibold text-muted-foreground">
           <p>
-            Phòng xem chung #{roomId} đồng bộ bằng Supabase Realtime — chỉ chủ phòng bắt đầu được cuộc đua, cả phòng xem đúng
-            cùng một kịch bản. Chơi vui là chính 💚
+            Phòng xem chung #{roomId} — chỉ chủ phòng bấm bắt đầu, cả phòng cùng xem và cổ vũ cho các chú bò. Chơi vui là
+            chính 💚
           </p>
           <p>Chúc cả phòng ỤM BÒ thật vui! 🐄💨</p>
         </footer>

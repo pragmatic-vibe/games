@@ -357,7 +357,7 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
 
   const handleCreateRoom = () => {
     if (!roomConfigured) {
-      toast.error('Chưa cấu hình Supabase Realtime — làm theo hướng dẫn trong thông báo phía trên nhé!');
+      toast.error('Phòng xem chung đang tạm tắt — chơi tạm một màn hình bên dưới nhé!');
       return;
     }
     const roomId = generateRoomId();
@@ -406,21 +406,13 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
                   Mời cả quán xem chung một cuộc đua!
                 </h2>
                 <p className="mt-1.5 max-w-2xl text-[13px] font-semibold leading-relaxed text-muted-foreground">
-                  Tạo phòng, gửi link cho bạn bè — chỉ chủ phòng bấm bắt đầu, ai cũng thấy đúng một kịch bản và cùng đếm
-                  ngược 3-2-1. Khách vào phòng chỉ cần theo dõi và cổ vũ cho chú bò cưng — mọi thứ tự đồng bộ!
+                  Mở phòng, gửi link cho hội bạn rồi cùng hồi hộp đếm ngược 3… 2… 1… và cổ vũ cho chú bò cưng về đích!
+                  Chỉ chủ phòng bấm bắt đầu, cả quán cứ thong thả xem chung một cuộc đua thật vui.
                 </p>
                 {!roomConfigured && (
                   <div className="mt-3 rounded-2xl border-2 border-dashed border-[#e6cfa5] bg-[#fffaf0] px-3.5 py-2.5 text-xs font-semibold leading-relaxed text-brand-brown-soft">
-                    <span className="font-extrabold text-[#8a4f0d]">Chế độ xem chung chưa được bật.</span> Thêm{' '}
-                    <code className="rounded bg-[#fff0d2] px-1 py-0.5 font-mono text-[11px] font-bold text-[#8a4f0d]">
-                      NEXT_PUBLIC_SUPABASE_URL
-                    </code>{' '}
-                    và{' '}
-                    <code className="rounded bg-[#fff0d2] px-1 py-0.5 font-mono text-[11px] font-bold text-[#8a4f0d]">
-                      NEXT_PUBLIC_SUPABASE_ANON_KEY
-                    </code>{' '}
-                    vào <code className="font-mono text-[11px] font-bold">.env.local</code> rồi khởi động lại dev server để tạo
-                    phòng đua mới. Hiện bạn vẫn chơi vui ở chế độ một màn hình bên dưới nhé!
+                    <span className="font-extrabold text-[#8a4f0d]">Phòng xem chung đang tạm tắt.</span> Trong lúc chờ,
+                    bạn vẫn chơi vui ở chế độ một màn hình bên dưới nhé!
                   </div>
                 )}
               </div>
@@ -428,8 +420,8 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
                 <Hint
                   content={
                     roomConfigured
-                      ? 'Tạo phòng xem chung, lưu mã chủ phòng riêng tư trên máy này rồi đưa bạn vào /room/[mã phòng]'
-                      : 'Cần cấu hình Supabase Realtime trước khi tạo phòng xem chung — xem hướng dẫn bên cạnh nhé!'
+                      ? 'Mở phòng xem chung rồi gửi link mời hội bạn vào cổ vũ nhé!'
+                      : 'Phòng xem chung đang tạm tắt — chơi tạm một màn hình bên dưới nhé!'
                   }
                   className="block"
                 >
@@ -445,11 +437,6 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
                     Tạo phòng đua mới
                   </Button>
                 </Hint>
-                {roomConfigured && (
-                  <p className="text-center text-[11px] font-bold text-muted-foreground sm:text-left lg:text-right">
-                    Link mời tự động — mã chủ phòng lưu riêng trên máy bạn 🔒
-                  </p>
-                )}
               </div>
             </div>
           </section>
@@ -553,7 +540,7 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
           <p>
             Đua Bò ỤM BÒ chỉ để chọn lựa vui vẻ cùng hội bạn — không thu phí, không quảng cáo 💚
           </p>
-          <p>Mọi dữ liệu được lưu ngay trên trình duyệt của bạn. Chúc cả quán ỤM BÒ thật vui! 🐄💨</p>
+          <p>Chúc cả quán ỤM BÒ thật vui! 🐄💨</p>
         </footer>
       </main>
 
