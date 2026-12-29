@@ -75,7 +75,7 @@ online rooms synced across devices. Without env vars the games still run and syn
 | Game | Tests | Deploy |
 | --- | --- | --- |
 | chess | `pnpm typecheck && pnpm test` — **55** | `pnpm pages:build` → `pnpm deploy` (Pages `ban-co`) |
-| cow-race | `pnpm test` — **38** | `pnpm pages:build` → `pnpm deploy` (Pages `cow-race`) |
+| cow-race | `pnpm test` — **35** | `pnpm pages:build` → `pnpm deploy` (Pages `cow-race`) |
 | hot-potato | `pnpm test` — **23** | `pnpm pages:build` → `pnpm deploy` (Pages `hot-potato`) |
 | bomberman | `pnpm test` — **25** | `pnpm cf:deploy` (Workers + DO) or Render via `render.yaml` |
 

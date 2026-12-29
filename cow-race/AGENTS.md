@@ -31,4 +31,4 @@ the alias is `@/* → ./*`. Read `README.md` here for the full detail.
   guards. Host authority = secret `hostId` in `localStorage`; room ids are `cow-` + 12 chars.
 - **No Supabase:** the create-room button is disabled and `/room/<id>` renders `RoomFallback` (single-screen mode).
 - **Sound** is Web Audio synth plus one real cow-moo MP3 in `public/sounds/cow/`.
-- **Verify:** `pnpm typecheck && pnpm test` (38 tests). Never edit `.next/`, `out/` or `node_modules/`.
+- **Verify:** `pnpm typecheck && pnpm test` (35 tests). Never edit `.next/`, `out/` or `node_modules/`.

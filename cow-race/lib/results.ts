@@ -34,6 +34,6 @@ export function buildResultCopyText(results: RaceResults): string {
   }
 
   lines.push('');
-  lines.push('Rủ hội bạn mở link chia sẻ đua tiếp cho vui nhé! 🐮✨');
+  lines.push('Rủ hội bạn mở Đua Bò ỤM BÒ đua tiếp cho vui nhé! 🐮✨');
   return lines.join('\n');
 }

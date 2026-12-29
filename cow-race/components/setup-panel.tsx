@@ -57,7 +57,7 @@ interface SetupPanelProps {
   onRemoveWinnerChange: (value: boolean) => void;
   onShuffle: () => void;
   onStart: () => void;
-  onShare: () => void;
+  onShare?: () => void;
 }
 
 export function SetupPanel({
@@ -69,7 +69,7 @@ export function SetupPanel({
   locked,
   status,
   activePresetId,
-  shareLabel = 'Tạo link chia sẻ',
+  shareLabel = 'Copy link mời',
   onTextChange,
   onApplyPreset,
   onDurationChange,
@@ -339,24 +339,23 @@ export function SetupPanel({
                 Trộn danh sách
               </Button>
             </Hint>
-            <Hint
-              content={
-                lockHint ??
-                'Mã hoá danh sách vào đường link — bạn bè mở là thấy đúng đường đua và cùng kết quả!'
-              }
-              className="block w-full"
-            >
-              <Button
-                type="button"
-                variant="outline"
-                disabled={locked || entryCount < 2}
-                onClick={onShare}
-                className="h-11 w-full rounded-xl px-3 text-[13px]"
+            {onShare && (
+              <Hint
+                content={lockHint ?? 'Sao chép link mời vào phòng — gửi bạn bè cùng vào xem chung nhé!'}
+                className="block w-full"
               >
-                <Share2 className="size-4" />
-                {shareLabel}
-              </Button>
-            </Hint>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={locked || entryCount < 2}
+                  onClick={onShare}
+                  className="h-11 w-full rounded-xl px-3 text-[13px]"
+                >
+                  <Share2 className="size-4" />
+                  {shareLabel}
+                </Button>
+              </Hint>
+            )}
           </div>
 
           <Hint content={startHint} className="block w-full" side="top">

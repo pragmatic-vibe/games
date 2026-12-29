@@ -72,14 +72,14 @@ Next.js APIs.
 ### `cow-race/` — Đua Bò ỤM BÒ
 
 - Playful 2D canvas cow race: 2–80 named cows, 10/20/35 s races, winner-only or full-ranking modes, rubber-banding
-  chaos events, confetti results. Results in `localStorage`; a race can be shared as a base64url query link.
+  chaos events, confetti results. Results in `localStorage`; online sharing happens via Watch Party rooms.
 - Entry points: `app/page.tsx` (single-screen), `app/room/page.tsx` (static room shell). Key modules:
   `lib/race-engine.ts` — **deterministic** simulation (Mulberry32 PRNG from `seed`, fixed 1/60 s steps) so every client
   replays the identical race; `components/race-canvas.tsx`, `room-experience.tsx` (host/viewer watch party),
   `lib/use-room-channel.ts`, `lib/supabase.ts`, `lib/room-types.ts`.
 - Protocol: host broadcasts `RACE_START {seed, startAt, …}` and `HOST_SYNC` snapshots; viewers `REQUEST_SYNC`; late
   joiners fast-forward the engine deterministically. Room ids are `cow-` + 12 chars.
-- Deep dive: `cow-race/README.md` (38 tests).
+- Deep dive: `cow-race/README.md` (35 tests).
 
 ### `hot-potato/` — BOM NỔ TRÊN TAY (Hot Potato Party)
 
@@ -111,7 +111,7 @@ Next.js apps (identical scripts):
 pnpm install
 pnpm dev            # http://localhost:3000
 pnpm typecheck      # tsc --noEmit
-pnpm test           # vitest run (chess 55 · cow-race 38 · hot-potato 23)
+pnpm test           # vitest run (chess 55 · cow-race 35 · hot-potato 23)
 pnpm build          # next build (Node/server mode)
 pnpm pages:build    # NEXT_OUTPUT=export next build → out/ (static)
 pnpm deploy         # pages:build + wrangler pages deploy out (per-app project)
@@ -130,9 +130,9 @@ Durable Object).
 
 ## Data & integrations summary
 
-- No database anywhere. State lives in-memory, in share links (chess: room query params; cow-race: base64url race
-  params + room id; hot-potato: room id only) and in per-browser `localStorage` (snapshots for reload recovery, host
-  flags, results/history, mute prefs).
+- No database anywhere. State lives in-memory, in share links (chess: room query params; cow-race: room id only;
+  hot-potato: room id only) and in per-browser `localStorage` (snapshots for reload recovery, host flags,
+  results/history, mute prefs).
 - Only external service for the Next.js apps is Supabase Realtime (Broadcast + Presence). Bomberman uses WebSockets
   (`/ws`, `/health`) to its own server/Worker.
 

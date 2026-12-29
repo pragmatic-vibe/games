@@ -2,8 +2,8 @@
 
 A playful 2D cow-racing wheel for a game night — **Next.js + TypeScript + Tailwind CSS + shadcn/ui + HTML5 Canvas**,
 with an online **Watch Party room** over **Supabase Realtime Broadcast + Presence**. No dedicated backend, no database, no
-custom WebSocket server: everything runs in the browser, saves itself in `localStorage`, can be shared as a link, and the
-whole room watches exactly one race. The UI is Vietnamese.
+custom WebSocket server: everything runs in the browser, saves itself in `localStorage`, and the whole room watches
+exactly one race. The UI is Vietnamese.
 
 - Live: https://cow-race.pages.dev
 - Deployed to Cloudflare Pages project **`cow-race`**.
@@ -15,7 +15,7 @@ pnpm install
 pnpm dev        # http://localhost:3000
 pnpm build      # production build (Next.js)
 pnpm start      # run the production build (Node)
-pnpm test       # 38 unit tests (engine, share link, results, room)
+pnpm test       # 35 unit tests (engine, results, room)
 pnpm typecheck
 pnpm pages:build # static export to out/ for Cloudflare Pages
 pnpm pages:dev   # static build + try it with wrangler pages dev
@@ -27,7 +27,7 @@ pnpm deploy      # static build + deploy to Cloudflare Pages
 ### Single-screen mode (home page)
 - **Race setup**: enter 2–80 cows (one name per line), quick templates (*Ai trả tiền cà phê? / Trưa nay ăn gì? / Chốt
   lịch cuối tuần*), duration 10 s / 20 s / 35 s, mode **Pick one winner** or **Full ranking**, a remove-champion toggle,
-  shuffle, and "create share link".
+  and shuffle.
 - **2D canvas cow-race engine**: 8 cow palettes + random accessories, grass, wildflowers, mud puddles, fences, parallax
   clouds, `XUẤT PHÁT` / `VỀ ĐÍCH` boards, smooth camera, mini progress bar, **slow-motion + cinematic zoom** when the top
   2–3 cows are within the final 100 px.
@@ -81,16 +81,11 @@ The channel name is `cow-race-room:<roomId>`. Payloads are runtime-guarded (`isL
 > the host's `localStorage` and a public `hostId` in sync payloads; a technical person could tamper in the browser if they
 > tried. Suitable for casual play with friends.
 
-## Sharing a single-screen race
+## Room invite links
 
-The **Create share link** button (and the room's **Copy invite link**) encode data in the query string:
-
-```
-/?e=<base64url names>&seed=<number>&duration=<10|20|35>&mode=<winner|ranking>
-/room/<roomId>
-```
-
-A room's seed is generated fresh each race and sent in `RACE_START`; everyone in the room gets the same seed + `startAt`.
+The room's **Copy invite link** button copies `/room/<roomId>`. There is no single-screen share link: the home page
+plays locally only, while online sharing happens through a Watch Party room. A room's seed is generated fresh each
+race and sent in `RACE_START`; everyone in the room gets the same seed + `startAt`.
 
 ## Main structure
 
@@ -108,7 +103,7 @@ components/
   room-experience.tsx    # Watch party: host/viewer, HOST_SYNC, RACE_START, Presence
   room-fallback.tsx      # Single-screen fallback when Supabase is not configured
   room-shell.tsx         # Reads the room id from the real URL, chooses RoomExperience / RoomFallback
-  share-dialog.tsx, cow-avatar.tsx, hint.tsx, ui/...
+  cow-avatar.tsx, hint.tsx, ui/...
 lib/
   race-engine.ts         # Pure deterministic TS simulation (Mulberry32)
   sound.ts               # Web Audio SFX + the recorded cow moo
@@ -116,8 +111,8 @@ lib/
   room-types.ts          # Payload types, event names, startAt helpers
   room-utils.ts          # roomId/hostId, Presence, payload guards
   use-room-channel.ts    # Supabase channel hook: presence, reconnect, broadcast
-  results.ts, share.ts, storage.ts, entries.ts, types.ts, utils.ts
-  *.test.ts              # 38 Vitest unit tests
+  results.ts, storage.ts, entries.ts, types.ts, utils.ts
+  *.test.ts              # 35 Vitest unit tests
 .env.example             # Supabase Realtime config template
 wrangler.jsonc           # Cloudflare Pages config (pages_build_output_dir: ./out)
 public/_redirects        # Cloudflare Pages: /room/* -> /room/ 200
@@ -127,12 +122,12 @@ public/sounds/cow/       # Recorded cow moo (mp3) + README
 
 ## Tests
 
-`pnpm test` runs 38 tests across 3 files:
+`pnpm test` runs 35 tests across 3 files:
 
 | File | Count |
 | --- | --- |
 | `lib/race-engine.test.ts` | 20 |
-| `lib/results.test.ts` | 8 |
+| `lib/results.test.ts` | 5 |
 | `lib/room-utils.test.ts` | 10 |
 
 ## Enable Watch Party rooms (Supabase Realtime)

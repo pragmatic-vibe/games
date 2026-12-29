@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildResultCopyText } from './results';
-import { buildShareUrl, decodeEntries, encodeEntries, parseShareSearch } from './share';
 import { entriesFromNames, entriesToText, parseNames, reconcileEntries, shuffleEntries } from './entries';
 import { RaceEngine, SIM_STEP_SECONDS, type CowEntry, type RaceResults } from './race-engine';
 
@@ -25,7 +24,7 @@ describe('Shareable result text', () => {
     expect(text).toContain('🥇');
     expect(text).toContain('🥈');
     expect(text).toContain('🥉');
-    expect(text).toContain('Rủ hội bạn mở link chia sẻ đua tiếp cho vui nhé!');
+    expect(text).toContain('Rủ hội bạn mở Đua Bò ỤM BÒ đua tiếp cho vui nhé!');
     // No leftover betting / prediction wording.
     expect(text).not.toMatch(/cược|kèo|dự đoán|đặt cược|xu ảo/i);
   });
@@ -37,58 +36,6 @@ describe('Shareable result text', () => {
     for (const entry of entries) expect(text).toContain(entry.name);
     expect(text).toContain(`Quán quân: ${results.winner.name}`);
     expect(text).not.toMatch(/cược|kèo|dự đoán|đặt cược|xu ảo/i);
-  });
-});
-
-describe('Share link encoding/decoding', () => {
-  it('round-trips Vietnamese names and numeric seed through query params', () => {
-    const names = ['An', 'Bình', 'Chi', 'Dũng', 'Hương', 'Minh', 'Bò sữa đen trắng'];
-    const encoded = encodeEntries(names);
-    expect(decodeEntries(encoded)).toEqual(names);
-    expect(encoded).not.toMatch(/[+/=]/);
-
-    const url = buildShareUrl('https://example.com/dua-bo?old=1#hash', {
-      entries: entriesFromNames(names),
-      seed: 497247,
-      durationSec: 35,
-      mode: 'ranking',
-    });
-    const parsedUrl = new URL(url);
-    expect(parsedUrl.origin).toBe('https://example.com');
-    expect(parsedUrl.pathname).toBe('/dua-bo');
-    expect(parsedUrl.searchParams.get('seed')).toBe('497247');
-    expect(parsedUrl.searchParams.get('seed')).toMatch(/^\d+$/);
-    expect(parsedUrl.searchParams.get('duration')).toBe('35');
-    expect(parsedUrl.searchParams.get('mode')).toBe('ranking');
-    expect(parsedUrl.hash).toBe('');
-
-    const shared = parseShareSearch(parsedUrl.search);
-    expect(shared).toEqual({
-      names,
-      seed: 497247,
-      durationSec: 35,
-      mode: 'ranking',
-    });
-  });
-
-  it('returns null for missing, malformed or non-numeric share params', () => {
-    expect(parseShareSearch('')).toBeNull();
-    expect(parseShareSearch('?seed=123')).toBeNull();
-    expect(parseShareSearch('?e=%%%invalid&seed=123')).toBeNull();
-    expect(parseShareSearch(`?e=${encodeEntries(['An', 'Bình'])}&seed=abc`)).toBeNull();
-    expect(decodeEntries('not-base64-json')).toBeNull();
-  });
-
-  it('falls back to safe defaults for missing duration/mode and negative seeds', () => {
-    const query = `?e=${encodeEntries(['An', 'Bình'])}&seed=-4242`;
-    expect(parseShareSearch(query)).toEqual({
-      names: ['An', 'Bình'],
-      seed: 4242,
-      durationSec: 20,
-      mode: 'winner',
-    });
-    const weird = `?e=${encodeEntries(['An', 'Bình'])}&seed=77&duration=999&mode=unknown`;
-    expect(parseShareSearch(weird)).toMatchObject({ durationSec: 20, mode: 'winner', seed: 77 });
   });
 });
 

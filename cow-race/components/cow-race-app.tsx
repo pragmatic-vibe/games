@@ -1,14 +1,13 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Flag, Link2, Plus, Sparkles, Users } from 'lucide-react';
+import { Flag, Plus, Sparkles, Users } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { AppHeader } from '@/components/app-header';
 import { Hint } from '@/components/hint';
 import { RaceCanvas } from '@/components/race-canvas';
 import { SetupPanel } from '@/components/setup-panel';
-import { ShareDialog } from '@/components/share-dialog';
 import { WinnerDialog } from '@/components/winner-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,7 +24,6 @@ import {
   shuffleEntries,
   type QuickPreset,
 } from '@/lib/entries';
-import { buildShareUrl, parseShareSearch } from '@/lib/share';
 import { generateHostSecret, generateRoomId, saveHostSecret } from '@/lib/room-utils';
 import { sfx } from '@/lib/sound';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -39,7 +37,7 @@ import type {
   RaceSetupSnapshot,
   RaceStatus,
 } from '@/lib/types';
-import { cn, copyToClipboard, randomSeed } from '@/lib/utils';
+import { cn, randomSeed } from '@/lib/utils';
 
 const DEFAULT_RAW_TEXT = DEFAULT_NAMES.join('\n');
 
@@ -86,7 +84,7 @@ const QUICK_GUIDE = [
     step: '3',
     emoji: '🐄',
     title: 'Bấm ỤM BÒ!',
-    text: 'Xem cả đàn cán đích, nhận bục vinh quang và gửi link chia sẻ để hội bạn mở đúng kịch bản.',
+    text: 'Xem cả đàn cán đích, nhận bục vinh quang rực rỡ và chúc mừng quán quân!',
   },
 ];
 
@@ -107,15 +105,10 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
   const [removeWinner, setRemoveWinner] = useState(false);
   const [seed, setSeed] = useState<number>(168168);
   const [muted, setMuted] = useState(false);
-  const [fromShareLink, setFromShareLink] = useState(false);
 
   const [status, setStatus] = useState<RaceStatus>('idle');
   const [activeRace, setActiveRace] = useState<ActiveRace | null>(null);
   const [results, setResults] = useState<RaceResults | null>(null);
-
-  const [shareOpen, setShareOpen] = useState(false);
-  const [shareUrl, setShareUrl] = useState('');
-  const [shareCopied, setShareCopied] = useState(false);
   const [winnerOpen, setWinnerOpen] = useState(false);
 
   const didHydrateRef = useRef(false);
@@ -137,21 +130,7 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
     setMuted(storedMuted);
     sfx.setMuted(storedMuted);
 
-    const shared = parseShareSearch(window.location.search);
-    if (shared) {
-      const sharedEntries = entriesFromNames(shared.names);
-      setEntries(sharedEntries);
-      setRawText(entriesToText(sharedEntries));
-      setSeed(shared.seed);
-      setDurationSec(shared.durationSec);
-      setMode(shared.mode);
-      setRemoveWinner(stored?.removeWinner ?? false);
-      setFromShareLink(true);
-      toast.success(
-        'Đã nạp đường đua chia sẻ! Bấm Bắt đầu đua để xem đúng kịch bản nhé 🐄',
-        { duration: 6000 },
-      );
-    } else if (stored) {
+    if (stored) {
       setEntries(stored.entries);
       setRawText(entriesToText(stored.entries));
       setDurationSec(stored.durationSec);
@@ -189,10 +168,6 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
   }, [entries]);
 
   const statusMeta = STATUS_META[status];
-  const statusSubtitle =
-    status === 'idle' && fromShareLink
-      ? 'Đang xem đường đua từ link chia sẻ — cứ bấm Bắt đầu đua để xem đúng kịch bản nhé!'
-      : statusMeta.subtitle;
 
   const idleHint = !hydrated
     ? 'Đang vào chuồng bò...'
@@ -220,7 +195,6 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
     const nextEntries = reconcileEntries(entries, raw);
     setEntries(nextEntries);
     setRawText(raw);
-    setFromShareLink(false);
   };
 
   const handleApplyPreset = (preset: QuickPreset) => {
@@ -229,20 +203,17 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
     setEntries(nextEntries);
     setRawText(entriesToText(nextEntries));
     setSeed(randomSeed());
-    setFromShareLink(false);
     toast.success(`Đã nạp mẫu “${preset.label}” — ${nextEntries.length} chú bò vào chuồng, sẵn sàng đua thôi! 🐄`);
   };
 
   const handleDurationChange = (value: RaceDuration) => {
     if (locked) return;
     setDurationSec(value);
-    setFromShareLink(false);
   };
 
   const handleModeChange = (value: RaceMode) => {
     if (locked) return;
     setMode(value);
-    setFromShareLink(false);
   };
 
   const handleRemoveWinnerChange = (value: boolean) => {
@@ -256,7 +227,6 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
     setEntries(shuffled);
     setRawText(entriesToText(shuffled));
     setSeed(randomSeed());
-    setFromShareLink(false);
     toast.success('Đã xào lại danh sách! Các chú bò đã đổi thứ tự xuất phát nhé 🌀');
   };
 
@@ -275,7 +245,6 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
       return;
     }
 
-    setShareOpen(false);
     setWinnerOpen(false);
     setResults(null);
     sfx.unlock();
@@ -313,7 +282,6 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
       }
     }
     setSeed(randomSeed());
-    setFromShareLink(false);
     setWinnerOpen(true);
     sfx.victory();
   };
@@ -371,41 +339,8 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
   };
 
   /* ------------------------------------------------------------------ */
-  /* Handlers: share & mute                                              */
+  /* Handlers: mute                                                      */
   /* ------------------------------------------------------------------ */
-
-  const handleOpenShare = async () => {
-    if (locked) return;
-    if (entries.length < MIN_COWS) {
-      toast.error(`Cần ít nhất ${MIN_COWS} chú bò trước khi tạo link chia sẻ nhé!`);
-      return;
-    }
-    const originPath = `${window.location.origin}${window.location.pathname}`;
-    const url = buildShareUrl(originPath, { entries, seed, durationSec, mode });
-    setShareUrl(url);
-    setShareCopied(false);
-    setShareOpen(true);
-    const copied = await copyToClipboard(url);
-    if (copied) {
-      setShareCopied(true);
-      toast.success('Đã tạo & sao chép link chia sẻ! Gửi cho hội bạn liền nhé 🔗');
-      window.setTimeout(() => setShareCopied(false), 2600);
-    } else {
-      toast('Đã tạo link chia sẻ — bấm “Sao chép link” để chép nhé!');
-    }
-  };
-
-  const handleCopyShare = async () => {
-    if (!shareUrl) return;
-    const copied = await copyToClipboard(shareUrl);
-    if (copied) {
-      setShareCopied(true);
-      toast.success('Đã sao chép link chia sẻ! 🔗');
-      window.setTimeout(() => setShareCopied(false), 2600);
-    } else {
-      toast.error('Không sao chép tự động được — bạn chọn link rồi sao chép thủ công nhé!');
-    }
-  };
 
   const handleToggleMute = () => {
     const next = !muted;
@@ -455,9 +390,6 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#ecd9b8] bg-white/75 px-3 py-1.5 text-[11px] font-extrabold text-brand-brown-soft">
               💾 Tự lưu trên máy
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#ecd9b8] bg-white/75 px-3 py-1.5 text-[11px] font-extrabold text-brand-brown-soft">
-              <Link2 className="size-3.5 text-[#2f7fe0]" /> Chia sẻ 1 chạm
             </span>
           </div>
         </AppHeader>
@@ -542,7 +474,6 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
               onRemoveWinnerChange={handleRemoveWinnerChange}
               onShuffle={handleShuffle}
               onStart={handleStartRace}
-              onShare={handleOpenShare}
             />
           </div>
 
@@ -558,7 +489,7 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
                       </span>
                       Sân vận động ỤM BÒ
                     </CardTitle>
-                    <p className="mt-1.5 max-w-2xl text-[13px] font-semibold text-muted-foreground">{statusSubtitle}</p>
+                    <p className="mt-1.5 max-w-2xl text-[13px] font-semibold text-muted-foreground">{statusMeta.subtitle}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge
@@ -625,14 +556,6 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
           <p>Mọi dữ liệu được lưu ngay trên trình duyệt của bạn. Chúc cả quán ỤM BÒ thật vui! 🐄💨</p>
         </footer>
       </main>
-
-      <ShareDialog
-        open={shareOpen}
-        onOpenChange={setShareOpen}
-        shareUrl={shareUrl}
-        copied={shareCopied}
-        onCopy={handleCopyShare}
-      />
 
       <WinnerDialog
         open={winnerOpen}
