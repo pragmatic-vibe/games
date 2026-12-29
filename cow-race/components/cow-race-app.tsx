@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Flag, Plus, Sparkles, Users } from 'lucide-react';
+import { Flag, Plus, Users } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { AppHeader } from '@/components/app-header';
@@ -383,16 +383,7 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
 
       <main className="relative mx-auto w-full max-w-[1420px] px-4 pt-5 pb-14 sm:px-6 lg:px-8">
         {topNotice}
-        <AppHeader muted={muted} onToggleMute={handleToggleMute}>
-          <div className="hidden flex-wrap items-center gap-1.5 lg:flex">
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#ecd9b8] bg-white/75 px-3 py-1.5 text-[11px] font-extrabold text-brand-brown-soft">
-              <Sparkles className="size-3.5 text-[#d97706]" /> Không cần đăng nhập
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#ecd9b8] bg-white/75 px-3 py-1.5 text-[11px] font-extrabold text-brand-brown-soft">
-              💾 Tự lưu trên máy
-            </span>
-          </div>
-        </AppHeader>
+        <AppHeader muted={muted} onToggleMute={handleToggleMute} />
 
         {/* Watch-party CTA */}
         {showRoomCta && (
