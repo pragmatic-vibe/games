@@ -13,6 +13,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
   DEFAULT_ENTRIES,
   DEFAULT_NAMES,
   MAX_COWS,
@@ -110,6 +118,7 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
   const [activeRace, setActiveRace] = useState<ActiveRace | null>(null);
   const [results, setResults] = useState<RaceResults | null>(null);
   const [winnerOpen, setWinnerOpen] = useState(false);
+  const [roomInfoOpen, setRoomInfoOpen] = useState(false);
 
   const didHydrateRef = useRef(false);
   const runIdRef = useRef(0);
@@ -381,56 +390,116 @@ export function CowRaceApp({ topNotice, showRoomCta = true }: CowRaceAppProps = 
         <div className="absolute bottom-0 left-1/3 size-96 rounded-full bg-[#ffd0dc]/30 blur-3xl" />
       </div>
 
-      <main className="relative mx-auto w-full max-w-[1420px] px-4 pt-5 pb-14 sm:px-6 lg:px-8">
+      <main className="relative mx-auto w-full max-w-[1420px] px-4 pt-5 pb-24 sm:px-6 lg:px-8 lg:pb-14">
         {topNotice}
         <AppHeader muted={muted} onToggleMute={handleToggleMute} />
 
-        {/* Watch-party CTA */}
+        {/* Watch-party CTA — compact bar on desktop, popup trigger on mobile */}
         {showRoomCta && (
-          <section className="mb-6 overflow-hidden rounded-3xl border-2 border-[#f0dcb6] bg-[#fffdf8] shadow-sticker">
-            <div className="relative flex flex-col gap-4 bg-gradient-to-r from-[#e6f6ff] via-[#fff8e6] to-[#ffe7cf] px-5 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-              <div className="min-w-0">
-                <Badge variant="sky" className="mb-2 gap-1 px-2.5 py-1 text-[10.5px] tracking-normal">
-                  <Users className="size-3" /> Xem chung trực tuyến
-                </Badge>
-                <h2 className="font-display text-2xl leading-tight font-extrabold text-brand-brown sm:text-[1.7rem]">
-                  Mời cả quán xem chung một cuộc đua!
-                </h2>
-                <p className="mt-1.5 max-w-2xl text-[13px] font-semibold leading-relaxed text-muted-foreground">
-                  Mở phòng, gửi link cho hội bạn rồi cùng hồi hộp đếm ngược 3… 2… 1… và cổ vũ cho chú bò cưng về đích!
-                  Chỉ chủ phòng bấm bắt đầu, cả quán cứ thong thả xem chung một cuộc đua thật vui.
-                </p>
-                {!roomConfigured && (
-                  <div className="mt-3 rounded-2xl border-2 border-dashed border-[#e6cfa5] bg-[#fffaf0] px-3.5 py-2.5 text-xs font-semibold leading-relaxed text-brand-brown-soft">
-                    <span className="font-extrabold text-[#8a4f0d]">Phòng xem chung đang tạm tắt.</span> Trong lúc chờ,
-                    bạn vẫn chơi vui ở chế độ một màn hình bên dưới nhé!
-                  </div>
-                )}
+          <section className="mb-4 hidden overflow-hidden rounded-3xl border-2 border-[#f0dcb6] bg-[#fffdf8] shadow-sticker lg:block">
+            <div className="flex items-center justify-between gap-4 bg-gradient-to-r from-[#e6f6ff] via-[#fff8e6] to-[#ffe7cf] px-5 py-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-[#d4efff] text-[#1b6fa8] shadow-[0_3px_0_#a6d5f2]">
+                  <Users className="size-5" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="font-display text-lg leading-tight font-extrabold text-brand-brown">
+                    Mời cả quán xem chung một cuộc đua!
+                  </h2>
+                  <p className="truncate text-xs font-semibold text-muted-foreground">
+                    Mở phòng, gửi link cho hội bạn — cùng đếm ngược 3… 2… 1… và cổ vũ cho chú bò cưng về đích!
+                  </p>
+                </div>
               </div>
-              <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-start lg:items-end">
-                <Hint
-                  content={
-                    roomConfigured
-                      ? 'Mở phòng xem chung rồi gửi link mời hội bạn vào cổ vũ nhé!'
-                      : 'Phòng xem chung đang tạm tắt — chơi tạm một màn hình bên dưới nhé!'
-                  }
-                  className="block"
+              <Hint
+                content={
+                  roomConfigured
+                    ? 'Mở phòng xem chung rồi gửi link mời hội bạn vào cổ vũ nhé!'
+                    : 'Phòng xem chung đang tạm tắt — chơi tạm một màn hình bên dưới nhé!'
+                }
+                className="block"
+              >
+                <Button
+                  type="button"
+                  variant={roomConfigured ? 'accent' : 'secondary'}
+                  disabled={!roomConfigured}
+                  onClick={handleCreateRoom}
+                  className="h-10 shrink-0 rounded-xl px-4 text-sm"
                 >
+                  <Plus className="size-4" />
+                  Tạo phòng đua mới
+                </Button>
+              </Hint>
+            </div>
+            {!roomConfigured && (
+              <p className="border-t border-[#ecd9b8] bg-[#fffaf0] px-5 py-2 text-[11.5px] font-semibold text-brand-brown-soft">
+                Phòng xem chung đang tạm tắt — bạn vẫn chơi vui một màn hình bên dưới nhé!
+              </p>
+            )}
+          </section>
+        )}
+
+        {showRoomCta && (
+          <>
+            <button
+              type="button"
+              onClick={() => setRoomInfoOpen(true)}
+              className="fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 rounded-full border-2 border-[#f0c18a] bg-gradient-to-r from-[#ffd66b] to-[#ff9a62] px-4 py-3 text-sm font-extrabold text-[#4a2508] shadow-[0_6px_0_#d9854b] active:translate-y-0.5 active:shadow-[0_4px_0_#d9854b] lg:hidden"
+            >
+              <Users className="size-4" />
+              Xem chung
+            </button>
+
+            <Dialog open={roomInfoOpen} onOpenChange={setRoomInfoOpen}>
+              <DialogContent className="max-w-sm">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2 font-display text-xl font-extrabold text-brand-brown">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#d4efff] text-[#1b6fa8] shadow-[0_3px_0_#a6d5f2]">
+                      <Users className="size-4" />
+                    </span>
+                    Xem chung trực tuyến
+                  </DialogTitle>
+                  <DialogDescription className="text-[13px] font-semibold text-muted-foreground">
+                    Mời cả quán xem chung một cuộc đua!
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-3 px-6 py-4 text-[13px] font-semibold leading-relaxed text-brand-brown-soft">
+                  <p>
+                    Mở phòng, gửi link cho hội bạn rồi cùng hồi hộp đếm ngược 3… 2… 1… và cổ vũ cho chú bò cưng về đích!
+                  </p>
+                  <p>Chỉ chủ phòng bấm bắt đầu, cả quán cứ thong thả xem chung một cuộc đua thật vui.</p>
+                  {!roomConfigured && (
+                    <p className="rounded-2xl border-2 border-dashed border-[#e6cfa5] bg-[#fffaf0] px-3 py-2 text-xs">
+                      Phòng xem chung đang tạm tắt — bạn vẫn chơi vui một màn hình bên dưới nhé!
+                    </p>
+                  )}
+                </div>
+                <DialogFooter>
                   <Button
                     type="button"
                     variant={roomConfigured ? 'accent' : 'secondary'}
-                    size="lg"
                     disabled={!roomConfigured}
-                    onClick={handleCreateRoom}
-                    className="h-12 w-full rounded-2xl px-5 text-[15px] sm:w-auto"
+                    onClick={() => {
+                      setRoomInfoOpen(false);
+                      handleCreateRoom();
+                    }}
+                    className="h-11 w-full rounded-xl text-sm"
                   >
-                    <Plus className="size-5" />
+                    <Plus className="size-4" />
                     Tạo phòng đua mới
                   </Button>
-                </Hint>
-              </div>
-            </div>
-          </section>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setRoomInfoOpen(false)}
+                    className="h-11 w-full rounded-xl text-sm"
+                  >
+                    Đóng
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </>
         )}
 
         {/* Main grid */}
